@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ボキトレイン FASSモード</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E79">
+<meta name="description" content="FASS検定（経理・財務スキル検定）の本番形式の模試と分野別練習。100問・90分・四肢択一、800点換算とレベルA〜Eで判定。">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  /* 色はボキトレインと同じ組み立て。FASSモードは紺を主色にして簿記と見分ける */
+  :root{
+    --bg:#F5F7FA; --surface:#FFFFFF; --surface2:#EDF1F6;
+    --ink:#1E2A36; --ink-soft:#5A6878; --line:#D5DCE5;
+    --accent:#1F4E79; --accent-ink:#FFFFFF; --accent-soft:#DDE8F3;
+    --ok-bg:#E3F2E9; --ok-ink:#1B6B45; --ok-line:#9CCDB2;
+    --ng-bg:#FBE9E7; --ng-ink:#B03A2E; --ng-line:#E5B0A8;
+    --warn:#B7791F; --flag:#C2410C;
+    --shadow:0 6px 24px rgba(30,42,54,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121820; --surface:#1A222C; --surface2:#222C38;
+      --ink:#E3E9F0; --ink-soft:#97A5B5; --line:#324050;
+      --accent:#7FB0E0; --accent-ink:#0E1620; --accent-soft:#1E3247;
+      --ok-bg:#1D3327; --ok-ink:#7FD6A4; --ok-line:#2F5C43;
+      --ng-bg:#3A211E; --ng-ink:#F0968B; --ng-line:#6B342E;
+      --warn:#E0B15A; --flag:#F59E61;
+      --shadow:0 6px 24px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}   /* .go などの display 指定に hidden が負けないように */
+  /* スクロールは #app の中だけ（ボキトレインと同じ理由：空スクロールと連鎖を止める） */
+  html,body{margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none}
+  html{height:100dvh}
+  body{background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:15px; line-height:1.75;
+       touch-action:manipulation; touch-action:pan-x pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+  .num{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums}
+  h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif; text-wrap:balance}
+  button{font-family:inherit; font-size:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  button:disabled{opacity:.45; cursor:default}
+  #app{max-width:760px; margin:0 auto; height:100%; overflow-y:auto; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+       padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+  .screen{display:none} .screen.on{display:block}
+
+  /* ホーム */
+  .brand{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:18px 2px 6px}
+  .eyebrow{font-size:11px; letter-spacing:.18em; color:var(--accent); font-weight:700}
+  .brand h1{margin:0; font-size:23px; line-height:1.3}
+  .back{font-size:12.5px; color:var(--ink-soft); border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:7px 10px; flex:none; text-decoration:none}
+  .hero{background:var(--accent); color:var(--accent-ink); border-radius:18px; padding:16px 18px; margin-top:12px; box-shadow:var(--shadow)}
+  .hero .t{font-size:12px; letter-spacing:.12em; opacity:.85; font-weight:700}
+  .hero .d{font-size:13px; opacity:.92; margin-top:2px}
+  .hero .go{display:block; width:100%; height:50px; margin-top:12px; border-radius:12px; background:var(--surface); color:var(--accent); font-weight:700; font-size:16px}
+  .hero .go.sub{height:42px; background:transparent; color:var(--accent-ink); border:1px solid rgba(255,255,255,.5); font-size:14px; margin-top:8px}
+  .sec{margin-top:22px}
+  .sec h2{margin:0 0 8px; font-size:14px; letter-spacing:.1em; color:var(--ink-soft); display:flex; justify-content:space-between; align-items:baseline}
+  .sec h2 span{font-weight:500; font-size:11px; letter-spacing:.04em}
+  .areas{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .area{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; text-align:left}
+  .area b{font-size:16px; font-family:"Zen Maru Gothic",sans-serif}
+  .area .m{font-size:11.5px; color:var(--ink-soft); line-height:1.5; margin-top:2px}
+  .area .bar{height:6px; background:var(--surface2); border-radius:99px; margin-top:8px; overflow:hidden}
+  .area .bar i{display:block; height:100%; background:var(--accent); border-radius:99px}
+  .wide{display:block; width:100%; margin-top:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; text-align:left; font-size:14px}
+  .wide .tg{font-size:11px; font-weight:700; color:var(--accent); margin-right:8px}
+  .hist{background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  .hist .row{display:flex; align-items:center; gap:10px; padding:10px 14px; border-top:1px solid var(--line); font-size:13.5px}
+  .hist .row:first-child{border-top:none}
+  .hist .row .lv{width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-weight:700; background:var(--accent-soft); color:var(--accent); flex:none}
+  .hist .row .s{flex:1}
+  .hist .row button{color:var(--accent); font-weight:700; font-size:12.5px}
+  .empty{font-size:13px; color:var(--ink-soft); padding:12px 14px}
+  .foot{font-size:11.5px; color:var(--ink-soft); margin-top:26px; line-height:1.7}
+
+  /* 問題（練習・模試共通） */
+  .bar-top{position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 8px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line)}
+  .bar-top .ttl{flex:1; min-width:0; font-size:13px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bar-top .qn{font-weight:700; color:var(--ink)}
+  .timer{font-size:16px; font-weight:600; padding:4px 10px; border-radius:8px; background:var(--surface); border:1px solid var(--line)}
+  .timer.low{color:var(--ng-ink); border-color:var(--ng-line); background:var(--ng-bg)}
+  .tbtn{font-size:12.5px; padding:7px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--line); flex:none}
+  .tbtn.on{background:var(--flag); color:#fff; border-color:transparent}
+  .qmeta{margin-top:12px; display:flex; gap:6px; flex-wrap:wrap}
+  .chip{font-size:11px; font-weight:700; padding:2px 9px; border-radius:99px; background:var(--accent-soft); color:var(--accent)}
+  .chip.g{background:var(--surface2); color:var(--ink-soft)}
+  .qtext{margin-top:10px; font-size:15.5px; line-height:1.85; -webkit-user-select:text; user-select:text}
+  .qtext table{border-collapse:collapse; margin:8px 0; font-size:13.5px; width:100%}
+  .qtext th,.qtext td{border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top}
+  .qtext td.r,.qtext th.r{text-align:right; font-family:"IBM Plex Mono",monospace}
+  .qtext ol,.qtext ul{margin:6px 0; padding-left:1.6em}
+  .opts{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+  .opt{display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; font-size:14.5px; line-height:1.65}
+  .opt .lb{flex:none; width:26px; height:26px; border-radius:99px; border:1.5px solid var(--line); display:grid; place-items:center; font-weight:700; font-size:13px; margin-top:1px}
+  .opt .tx{flex:1}
+  .opt:disabled{opacity:1}   /* 答え合わせの後は押せないが、正解・不正解の色ははっきり見せる */
+  .opt:disabled:not(.ok):not(.ng) .tx{color:var(--ink-soft)}
+  .opt.sel{border-color:var(--accent); background:var(--accent-soft)}
+  .opt.sel .lb{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+  .opt.ok{border-color:var(--ok-line); background:var(--ok-bg)} .opt.ok .lb{background:var(--ok-ink); color:#fff; border-color:var(--ok-ink)}
+  .opt.ng{border-color:var(--ng-line); background:var(--ng-bg)} .opt.ng .lb{background:var(--ng-ink); color:#fff; border-color:var(--ng-ink)}
+  .navrow{display:flex; gap:8px; margin-top:16px}
+  .navrow button{flex:1; height:46px; border-radius:12px; background:var(--surface); border:1px solid var(--line); font-weight:700}
+  .navrow button.pri{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+  .fb{margin-top:14px; border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.8}
+  .fb.ok{background:var(--ok-bg); border:1px solid var(--ok-line)} .fb.ng{background:var(--ng-bg); border:1px solid var(--ng-line)}
+  .fb .h{font-weight:700; font-size:15px}
+  .fb .pt{font-size:12.5px; color:var(--ink-soft); margin-top:6px}
+  .expl{-webkit-user-select:text; user-select:text}
+
+  /* 問題一覧（模試） */
+  .grid{display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin-top:10px}
+  .grid button{aspect-ratio:1; border-radius:8px; background:var(--surface); border:1px solid var(--line); font-size:12px; position:relative}
+  .grid button.ans{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
+  .grid button.cur{outline:2px solid var(--accent); outline-offset:1px}
+  .grid button.fl::after{content:""; position:absolute; top:2px; right:2px; width:7px; height:7px; border-radius:99px; background:var(--flag)}
+  .gsec{font-size:12px; color:var(--ink-soft); margin-top:12px; font-weight:700}
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft); margin-top:8px}
+
+  /* 結果 */
+  .score{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:14px; text-align:center; box-shadow:var(--shadow)}
+  .score .lvl{font-size:56px; font-weight:700; line-height:1; color:var(--accent); font-family:"Zen Maru Gothic",sans-serif}
+  .score .pts{font-size:26px; font-weight:600; margin-top:6px}
+  .score .sub{font-size:12.5px; color:var(--ink-soft); margin-top:4px}
+  .score .desc{font-size:13px; text-align:left; margin-top:12px; background:var(--surface2); border-radius:12px; padding:10px 12px}
+  .ab{margin-top:8px}
+  .ab .r{display:flex; align-items:center; gap:10px; font-size:13.5px; margin-top:8px}
+  .ab .r .n{width:3em; flex:none; font-weight:700}
+  .ab .r .b{flex:1; height:10px; background:var(--surface2); border-radius:99px; overflow:hidden}
+  .ab .r .b i{display:block; height:100%; background:var(--accent)}
+  .ab .r .v{width:7.5em; text-align:right; flex:none}
+  .pts-list{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:4px 14px 10px; font-size:13.5px}
+  .pts-list h3{font-size:13px; margin:10px 0 2px; color:var(--accent)}
+  .pts-list ul{margin:0; padding-left:1.2em}
+  .seg{display:flex; gap:6px; margin-top:6px}
+  .seg button{flex:1; height:36px; border-radius:10px; background:var(--surface); border:1px solid var(--line); font-size:13px}
+  .seg button.on{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:700}
+  .rv{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px}
+  .rv .hd{display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--ink-soft)}
+  .rv .hd .mk{font-weight:700; font-size:14px}
+  .rv .hd .mk.ok{color:var(--ok-ink)} .rv .hd .mk.ng{color:var(--ng-ink)}
+  .rv .qtext{font-size:14px} .rv .opt{font-size:13.5px; padding:8px 10px}
+  .rv .expl{font-size:13.5px; margin-top:10px; background:var(--surface2); border-radius:10px; padding:10px 12px; line-height:1.8}
+
+  /* 確認の画面内パネル（ブラウザのダイアログは使わない） */
+  .modal{position:fixed; inset:0; background:rgba(10,16,24,.45); display:none; align-items:flex-end; justify-content:center; z-index:50}
+  .modal.on{display:flex}
+  .modal .pnl{background:var(--surface); width:100%; max-width:520px; border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:var(--shadow)}
+  .modal .pnl h3{margin:0 0 6px; font-size:17px}
+  .modal .pnl p{margin:0; font-size:14px; color:var(--ink-soft)}
+  .modal .pnl .navrow{margin-top:14px}
+  @media (min-width:720px){ .modal{align-items:center} .modal .pnl{border-radius:18px} .opts{gap:10px} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ホーム -->
+  <section class="screen on" id="scr-home">
+    <div class="brand">
+      <div>
+        <div class="eyebrow">ボキトレイン · FASSモード</div>
+        <h1>経理・財務スキル検定</h1>
+      </div>
+      <a class="back" href="../" id="lnk-boki">← 簿記へ</a>
+    </div>
+
+    <div class="hero">
+      <div class="t">本番と同じ形で</div>
+      <div class="d" id="h-exam-desc">100問・90分・四肢択一。800点換算とレベルA〜Eで判定します。</div>
+      <button class="go" id="btn-exam">模試を始める</button>
+      <button class="go sub" id="btn-exam-resume" hidden>中断した模試の続きから</button>
+    </div>
+
+    <div class="sec">
+      <h2>分野別に練習 <span>1回10問・すぐ答え合わせ</span></h2>
+      <div class="areas" id="h-areas"></div>
+      <button class="wide" id="btn-weak"><span class="tg">復習</span><span id="h-weak">間違えた問題をもう一度</span></button>
+    </div>
+
+    <div class="sec">
+      <h2>模試の記録 <span id="h-best"></span></h2>
+      <div class="hist" id="h-hist"></div>
+    </div>
+
+    <p class="foot" id="h-foot">
+      問題はすべてこのアプリのオリジナルです（日本CFO協会の過去問・公式問題集の転載ではありません）。
+      法令・基準は <b id="h-asof"></b> 時点の内容で作っています。点数は正答率を800点に換算した目安で、本番の採点方法とは同じではありません。
+      レベルの区切り（A 689点以上・B 641〜688・C 561〜640・D 441〜560・E 440以下）は資格の学校TACの公開情報によります。
+      記録はこの端末の中だけに保存され、どこにも送られません。
+    </p>
+  </section>
+
+  <!-- 練習 -->
+  <section class="screen" id="scr-quiz">
+    <div class="bar-top">
+      <button class="tbtn" id="q-quit">✕ やめる</button>
+      <div class="ttl"><span class="qn" id="q-pos"></span> <span id="q-ttl"></span></div>
+    </div>
+    <div class="qmeta" id="q-meta"></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="opts" id="q-opts"></div>
+    <div id="q-fb"></div>
+    <div class="navrow"><button class="pri" id="q-next" hidden>次の問題へ</button></div>
+  </section>
+
+  <!-- 練習の終わり -->
+  <section class="screen" id="scr-qdone">
+    <div class="score">
+      <div class="sub">練習の結果</div>
+      <div class="pts num" id="qd-score"></div>
+      <div class="sub" id="qd-sub"></div>
+    </div>
+    <div class="navrow"><button id="qd-home">ホームへ</button><button class="pri" id="qd-again">同じ分野でもう10問</button></div>
+    <div id="qd-review"></div>
+  </section>
+
+  <!-- 模試 -->
+  <section class="screen" id="scr-exam">
+    <div class="bar-top">
+      <button class="tbtn" id="e-pause">⏸ 中断</button>
+      <div class="ttl"><span class="qn" id="e-pos"></span> <span id="e-area"></span></div>
+      <button class="tbtn" id="e-flag">🚩 見直し</button>
+      <div class="timer num" id="e-timer">90:00</div>
+    </div>
+    <div class="qtext" id="e-text"></div>
+    <div class="opts" id="e-opts"></div>
+    <div class="navrow">
+      <button id="e-prev">← 前へ</button>
+      <button id="e-list">問題一覧</button>
+      <button class="pri" id="e-next">次へ →</button>
+    </div>
+  </section>
+
+  <!-- 模試の問題一覧 -->
+  <section class="screen" id="scr-list">
+    <div class="bar-top">
+      <button class="tbtn" id="l-back">← 問題へ戻る</button>
+      <div class="ttl" id="l-sum"></div>
+      <div class="timer num" id="l-timer">90:00</div>
+    </div>
+    <div class="legend"><span>■ 回答済み</span><span style="color:var(--flag)">● 見直し</span><span>□ 未回答</span></div>
+    <div id="l-grid"></div>
+    <div class="navrow"><button class="pri" id="l-submit">提出して採点する</button></div>
+  </section>
+
+  <!-- 模試の結果 -->
+  <section class="screen" id="scr-result">
+    <div class="bar-top"><button class="tbtn" id="r-home">← ホーム</button><div class="ttl" id="r-date"></div></div>
+    <div class="score">
+      <div class="sub">レベル</div>
+      <div class="lvl" id="r-lvl"></div>
+      <div class="pts num" id="r-pts"></div>
+      <div class="sub" id="r-sub"></div>
+      <div class="desc" id="r-desc"></div>
+    </div>
+    <div class="sec"><h2>分野別の達成度</h2><div class="ab" id="r-ab"></div></div>
+    <div class="sec"><h2>不正解となった主な設問内容 <span>本番の別紙と同じ形</span></h2><div class="pts-list" id="r-pts-list"></div></div>
+    <div class="sec">
+      <h2>解答と解説</h2>
+      <div class="seg" id="r-filter"><button data-f="ng" class="on">不正解</button><button data-f="fl">🚩付き</button><button data-f="all">すべて</button></div>
+      <div id="r-review"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="pnl"><h3 id="m-h"></h3><p id="m-p"></p><div class="navrow"><button id="m-no">戻る</button><button class="pri" id="m-yes">はい</button></div></div></div>
+
+<script>
+const BANK = [{"id":"SA01","area":"資産","gyomu":"売掛債権管理","topic":"取引先の信用度の検証方法","type":"know","q":"新規の取引先の信用度を検証する方法として、最も適切でないものはどれか。","opts":["直近3期分の決算書を入手し、収益性・安全性・資金繰りの推移を分析する","信用調査会社の調査報告書を取り寄せ、評点や支払状況の評価を確認する","営業担当者の訪問時の印象が良好であることをもって、与信審査の手続を省略する","商業登記簿や不動産登記簿を取得し、役員の異動や担保の設定状況を確認する"],"a":2,"expl":"信用度の検証は、決算書の分析（定量）、信用調査会社の報告書（第三者の評価）、登記簿（役員の異動・担保の設定）など、客観的な資料を組み合わせて行う。営業担当者の印象は主観的な情報で、これだけで審査の手続を省くのは不適切である。a・b・dはいずれも一般的な検証方法で適切。","point":"取引先に対する信用度の検証方法を問う問題","basis":"経理・財務サービス・スキルスタンダード（売掛債権管理：与信管理）"},{"id":"SA02","area":"資産","gyomu":"売掛債権管理","topic":"与信限度額の設定と見直し","type":"know","q":"与信限度額の運用に関する記述として、最も適切なものはどれか。","opts":["与信限度額は一度設定した後も、取引先の業績や支払状況の変化に応じて定期的に見直す","与信限度額を超える受注があっても、売上を優先して営業部門の判断だけで出荷してよい","与信限度額と比べる与信残高は売掛金だけとし、決済前の受取手形は含めない","長年の取引がある取引先については、与信限度額を設定する必要はない"],"a":0,"expl":"与信限度額は取引先の財務状況・支払状況の変化に合わせて定期的（少なくとも年1回）に見直す。限度を超える受注は、所定の権限者の承認（限度の臨時増額など）を得てから出荷する（b誤り）。与信残高には未決済の受取手形も含めて管理する（c誤り）。長年の取引先でも業況は変わるため限度額を設定して管理する（d誤り）。","point":"与信限度額の設定・見直しと超過時の手続を問う問題","basis":"経理・財務サービス・スキルスタンダード（売掛債権管理：与信管理）"},{"id":"SA03","area":"資産","gyomu":"売掛債権管理","topic":"収益認識（出荷基準）","type":"know","q":"収益認識に関する会計基準の適用指針では、商品の国内販売で、出荷時から顧客に支配が移転される時までの期間が（ A ）である場合には、その間の一時点（例えば（ B ））に収益を認識することができる。（ A ）（ B ）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：1か月以内　B：受注時","A：通常の期間　B：出荷時や着荷時","A：通常の期間　B：受注時","A：1年以内　B：代金回収時"],"a":1,"expl":"適用指針第98項の代替的な取扱いで、国内販売において出荷から支配移転までが「通常の期間」（国内の配送に要する日数＝数日程度）であれば、出荷時や着荷時に収益を認識できる。受注時はまだ履行義務を充足しておらず（a・c誤り）、代金回収時は収益認識の時点ではない（d誤り）。","point":"収益認識の時点（出荷基準の代替的な取扱い）を問う問題","basis":"収益認識に関する会計基準の適用指針 第98項"},{"id":"SA04","area":"資産","gyomu":"売掛債権管理","topic":"入金消込","type":"know","q":"請求額330,000円の売掛金に対し、取引先から329,340円の入金があった。契約で振込手数料は取引先の負担と定めている。経理担当者の対応として、最も適切なものはどれか。","opts":["差額660円は少額なので、経理担当者の判断で支払手数料とし、請求額の全額を消し込む","入金額だけを消し込み、差額の660円は売上値引として処理する","入金額に合わせて請求額を修正し、請求書を再発行する","差額660円を未回収の売掛金として残し、営業部門と連携して取引先に差額の入金を依頼する"],"a":3,"expl":"差額は330,000円－329,340円＝660円。契約で手数料は取引先の負担なので、差額は未回収の売掛金であり、残して取引先に請求する。担当者の判断だけで費用処理する（a）のは契約にも承認手続にも反する。値引の事実はなく（b）、請求額を後から下げる理由もない（c）。","point":"入金消込で差額が出たときの処理を問う問題","basis":"経理・財務サービス・スキルスタンダード（売掛債権管理：入金管理）"},{"id":"SA05","area":"資産","gyomu":"売掛債権管理","topic":"売掛金の残高確認","type":"know","q":"売掛金の残高確認の手続として、最も適切なものはどれか。","opts":["確認書は営業部門から独立した経理部門などが発送し、回答は経理部門に直接返送してもらう","確認書の発送と回答の回収は、取引先と日頃接している営業担当者が行う","差異が出た取引先には、当社の帳簿残高が正しいものとして先方に修正を依頼する","回答が返ってこない取引先は、残高に問題がないものとみなして手続を終える"],"a":0,"expl":"残高確認は、架空売上や入金の流用を見つける統制なので、取引の担当者（営業）から独立した部署が発送・回収する。営業担当者が回収すると回答の改ざんや隠ぺいを防げない（b誤り）。差異は双方の記録を照らして原因を調べてから修正する（c誤り）。未回答は再発送や代替の手続（入金・出荷記録の確認）で確かめる（d誤り）。","point":"売掛金の残高確認の手続と独立性を問う問題","basis":"経理・財務サービス・スキルスタンダード（売掛債権管理：残高確認）"},{"id":"SA06","area":"資産","gyomu":"売掛債権管理","topic":"売上債権回転期間","type":"calc","q":"次の資料から、売上債権回転期間（月）を算定すると、どれになるか。なお、売上債権は売掛金と受取手形の合計とし、月平均売上高は年間売上高を12で割って求める。<br>年間売上高 288,000,000円<br>期末売掛金 36,000,000円<br>期末受取手形 12,000,000円","opts":["1.5か月","0.5か月","2.0か月","6.0か月"],"a":2,"expl":"月平均売上高＝288,000,000円÷12＝24,000,000円。売上債権＝36,000,000円＋12,000,000円＝48,000,000円。回転期間＝48,000,000円÷24,000,000円＝2.0か月。1.5か月は受取手形を含めなかった値、0.5か月は分子と分母を逆にした値、6.0は回転率（288,000,000÷48,000,000＝6.0回）を期間と取り違えた値。","point":"売上債権回転期間の算定を問う問題","basis":"経理・財務サービス・スキルスタンダード（売掛債権管理：債権の滞留管理）"},{"id":"SA07","area":"資産","gyomu":"売掛債権管理","topic":"滞留債権の督促と消滅時効","type":"know","q":"2020年4月1日以後に結んだ契約に基づく売掛金の消滅時効に関する記述として、最も適切なものはどれか。","opts":["売掛金は、商品を引き渡した日から2年で時効によって消滅する","債権者が権利を行使することができることを知った時から5年間行使しないときは、時効によって消滅する","督促状を普通郵便で送れば、そのたびに時効期間が新たに進行を始める","取引先が債務の存在を認めても、時効の進行には影響しない"],"a":1,"expl":"2020年4月1日施行の改正民法で、売掛金の2年の短期消滅時効（a）は廃止され、権利を行使できることを知った時から5年（行使できる時から10年）に統一された。督促（催告）は時効の完成を6か月猶予するだけで、期間を新たに進行させる「更新」にはならない（c誤り）。債務者の承認は時効の更新事由（d誤り）。","point":"滞留債権の管理に必要な消滅時効の知識を問う問題","basis":"民法 第166条第1項・第150条・第152条"},{"id":"SA08","area":"資産","gyomu":"売掛債権管理","topic":"貸倒れの判定（形式上の貸倒れ）","type":"know","q":"法人税法上、継続的な取引を行っていた取引先との取引を停止した場合に、売掛債権を貸倒れとして損金経理できる時期と金額の組み合わせとして、最も適切なものはどれか。なお、担保物はなく、最後の弁済期と最後の弁済の時は、いずれも取引停止の時より前とする。","opts":["取引停止の時から6か月以上経過した時点で、売掛債権の全額","取引停止の時から1年以上経過した時点で、売掛債権の全額","取引停止の時から3年以上経過した時点で、売掛債権の額から備忘価額を控除した残額","取引停止の時から1年以上経過した時点で、売掛債権の額から備忘価額を控除した残額"],"a":3,"expl":"いわゆる形式上の貸倒れで、取引停止の時（最後の弁済期または最後の弁済の時が後であれば、そのうち最も遅い時）以後1年以上経過したときに、備忘価額（1円など）を残して損金経理できる。全額を落とす（a・b）のではなく備忘価額を残す。期間は1年で、6か月（a）・3年（c）ではない。","point":"貸倒れの判定（形式上の貸倒れ）の要件を問う問題","basis":"法人税基本通達 9-6-3"},{"id":"SA09","area":"資産","gyomu":"売掛債権管理","topic":"貸倒引当金の算定","type":"calc","q":"次の資料から、当期の貸倒引当金の繰入額を算定すると、どれになるか。なお、すべて一般債権で、貸倒実績率は過去3期の平均を使い、差額補充法による。<br>期末売掛金 50,000,000円<br>期末受取手形 10,000,000円<br>過去3期の貸倒実績率 0.8%、1.0%、1.2%<br>貸倒引当金の期末残高（繰入前） 450,000円","opts":["150,000円","600,000円","50,000円","270,000円"],"a":0,"expl":"貸倒実績率＝(0.8%＋1.0%＋1.2%)÷3＝1.0%。設定額＝(50,000,000円＋10,000,000円)×1.0%＝600,000円。繰入額＝600,000円－450,000円＝150,000円。600,000円は差額補充を忘れた値、50,000円は受取手形を除いた値（50,000,000円×1.0%－450,000円）、270,000円は直近の1.2%を使った値（60,000,000円×1.2%－450,000円）。","point":"貸倒実績率による貸倒引当金の算定を問う問題","basis":"金融商品に関する会計基準 第28項、金融商品会計に関する実務指針"},{"id":"SA10","area":"資産","gyomu":"買掛債務管理","topic":"三点照合","type":"know","q":"仕入先から届いた請求書を支払にまわす前に行う照合（いわゆる三点照合）で、請求書と突き合わせる書類の組み合わせとして、最も適切なものはどれか。","opts":["見積書と契約書","発注書（注文書）と検収記録（納品書・受入記録）","領収書と納品書","発注書と見積書"],"a":1,"expl":"三点照合は、発注書（何をいくらで頼んだか）・検収記録（実際に何を受け入れたか）・請求書（いくら請求されたか）の3つの品名・数量・単価・金額を照らし、発注していないもの・受け入れていないものへの支払や過大な請求を防ぐ手続である。見積書・契約書・領収書は三点照合の対象ではない。","point":"支払前の三点照合で使う書類を問う問題","basis":"経理・財務サービス・スキルスタンダード（買掛債務管理：債務計上）"},{"id":"SA11","area":"資産","gyomu":"買掛債務管理","topic":"支払の承認と職務分掌","type":"know","q":"買掛金の支払業務の内部統制として、最も適切でないものはどれか。","opts":["検収と請求書の照合を終えた債務だけを支払予定表に載せ、権限者の承認を得てから支払う","仕入先の振込口座の登録や変更は、仕入先からの書面を基に、支払担当者とは別の者が確認・承認する","ネットバンキングでの振込データの作成者と、送信を承認する者を分ける","支払の遅れを防ぐため、振込データの作成から承認・送信までを1人の担当者が完結できる権限を与える"],"a":3,"expl":"支払は不正（架空の支払・自分の口座への振込）が起きやすい業務で、作成・承認・送信を別の者に分ける職務分掌が基本である。1人で完結できる権限（d）は牽制が効かず不適切。a・b・cはいずれも支払の統制として適切（特に口座の変更はなりすまし詐欺の典型的な入口）。","point":"支払業務の承認と職務分掌を問う問題","basis":"財務報告に係る内部統制の評価及び監査の基準（職務分掌）"},{"id":"SA12","area":"資産","gyomu":"買掛債務管理","topic":"仕入値引の意義と会計処理","type":"know","q":"仕入値引に関する記述として、最も適切なものはどれか。","opts":["一定期間に多額・多量の仕入を行ったことにより、仕入代金の一部を返してもらうもの","代金を支払期日より前に支払ったことにより受ける利息相当額の免除で、営業外収益として処理するもの","仕入れた商品の量目不足・品質不良・破損などを理由に代価から差し引かれるもので、仕入高から控除するもの","売上原価には関係しないため、全額を雑収入として処理するもの"],"a":2,"expl":"仕入値引は、量目不足・品質不良・破損などを理由に代価から差し引かれるもので、仕入高から控除する。aは仕入割戻（これも仕入高から控除）の説明、bは仕入割引（金融上の収益として営業外収益）の説明。値引は仕入原価の修正なので雑収入にはしない（d誤り）。","point":"仕入値引の意義と会計処理（割戻・割引との違い）を問う問題","basis":"企業会計原則（損益計算書原則）、財務諸表等規則（仕入割引は営業外収益）"},{"id":"SA13","area":"資産","gyomu":"買掛債務管理","topic":"滞留した買掛金の手続","type":"know","q":"支払予定日を過ぎても決済されずに残っている買掛金が見つかった。経理担当者の対応として、最も適切なものはどれか。","opts":["発注書・検収記録・請求書と照らし、購買部門や仕入先に確かめて、請求書の未着・検収の未了・品質の係争・二重計上などの原因を調べる","長期間請求が来ないため、仕入先が請求を放棄したものとみなし、ただちに雑収入に振り替える","原因が分からないまま、帳簿残高と同額を仕入先に振り込んで残高を消す","決算日まで様子を見て、決算日に残っていれば翌期に繰り越し、特に記録は残さない"],"a":0,"expl":"滞留した買掛金は、まず証憑と照らし、購買部門・仕入先に確認して原因（請求書の未着、検収の未了、品質の係争、二重計上など）を特定し、記録を残して必要な処理を承認を得て行う。債務免除の事実がないのに雑収入にする（b）、原因不明のまま支払う（c、二重払いの恐れ）、放置する（d）はいずれも不適切。","point":"買掛金の決済が滞留した場合の手続を問う問題","basis":"経理・財務サービス・スキルスタンダード（買掛債務管理：債務残高管理）"},{"id":"SA14","area":"資産","gyomu":"買掛債務管理","topic":"買掛金の残高確認と差異調整","type":"calc","q":"3月31日を基準日として仕入先X社に買掛金の残高確認を行った。当社の帳簿残高は1,850,000円、X社の回答額は2,510,000円で、差異の原因は次のとおりである。当社が帳簿を修正した後の買掛金残高を算定すると、どれになるか。<br>①X社が3月30日に出荷し、当社が4月2日に検収した商品 330,000円（当社は検収基準で計上）<br>②当社が3月31日に振り込んだ220,000円を、X社は4月1日の入金として処理<br>③当社が3月28日に検収した商品110,000円の計上漏れ","opts":["1,850,000円","2,290,000円","2,510,000円","1,960,000円"],"a":3,"expl":"当社が直すのは自社の誤りである③だけ。修正後＝1,850,000円＋110,000円＝1,960,000円。①は当社の計上基準による時期のずれ、②はX社側の入金処理のずれで、当社は修正しない。検算：2,510,000円－330,000円－220,000円＝1,960,000円で一致。2,290,000円は①まで当社に加えた値、2,510,000円は先方の額に合わせただけの値。","point":"買掛金の残高確認で生じた差異の調整を問う問題","basis":"経理・財務サービス・スキルスタンダード（買掛債務管理：残高確認）"},{"id":"SA15","area":"資産","gyomu":"買掛債務管理","topic":"取適法（旧下請法）の支払期日","type":"know","q":"2026年1月1日に施行された中小受託取引適正化法（取適法。旧下請法）の対象となる製造委託で、委託事業者の代金の支払に関する記述として、最も適切なものはどれか。","opts":["支払期日は、中小受託事業者から請求書を受け取った日から起算して60日以内に定めればよい","支払期日は、給付を受領した日から起算して60日以内で、できる限り短い期間内に定めなければならない","支払期日までに交付すれば、手形で代金を支払ってもよい","支払期日を過ぎて支払っても、遅延利息を支払う義務はない"],"a":1,"expl":"支払期日の起算日は請求書の受取日ではなく給付の受領日で、検査の有無にかかわらず受領日から60日以内のできる限り短い期間に定める（a誤り、b正しい）。取適法では手形による支払が禁止された（c誤り）。支払が遅れた場合は、受領日から60日を経過した日から年14.6%の遅延利息を支払う義務がある（d誤り）。","point":"取適法（旧下請法）による支払期日と支払方法の規制を問う問題","basis":"製造委託等に係る中小受託事業者に対する代金の支払の遅延等の防止に関する法律（取適法、2026年1月1日施行）、公正取引委員会・中小企業庁「中小受託取引適正化法テキスト」"},{"id":"SA16","area":"資産","gyomu":"在庫管理","topic":"棚卸資産の法定評価方法","type":"know","q":"法人税法上、棚卸資産の評価方法を選定して所轄税務署長に届け出なかった場合に適用される評価方法（法定評価方法）として、最も適切なものはどれか。","opts":["先入先出法による原価法","総平均法による原価法","最終仕入原価法による原価法","移動平均法による低価法"],"a":2,"expl":"評価方法を届け出なかった場合（または届け出た方法で評価しなかった場合）は、最終仕入原価法による原価法で評価する。先入先出法・総平均法・移動平均法・低価法は、届け出れば選べる方法で、法定評価方法ではない。","point":"棚卸資産の税務上の法定評価方法を問う問題","basis":"法人税法施行令 第28条・第29条・第31条第1項"},{"id":"SA17","area":"資産","gyomu":"在庫管理","topic":"移動平均法による期末在庫","type":"calc","q":"商品Aの4月の受払は次のとおりである。移動平均法により、4月末の在庫金額を算定すると、どれになるか。<br><table><tr><th>日付</th><th>摘要</th><th>数量</th><th>単価</th></tr><tr><td>4/1</td><td>前月繰越</td><td>200個</td><td>1,000円</td></tr><tr><td>4/8</td><td>仕入</td><td>200個</td><td>1,200円</td></tr><tr><td>4/15</td><td>払出</td><td>300個</td><td></td></tr><tr><td>4/22</td><td>仕入</td><td>300個</td><td>1,240円</td></tr><tr><td>4/28</td><td>払出</td><td>250個</td><td></td></tr></table>","opts":["180,750円","174,000円","186,000円","165,000円"],"a":0,"expl":"4/8：(200,000円＋240,000円)÷400個＝@1,100円。4/15払出後：100個×1,100円＝110,000円。4/22：(110,000円＋372,000円)÷400個＝@1,205円。4/28払出後：150個×1,205円＝180,750円。174,000円は総平均法（812,000円÷700個＝@1,160円×150個）、186,000円は先入先出法（150個×1,240円）、165,000円は4/22の仕入後に単価を計算し直さなかった値（150個×1,100円）。","point":"移動平均法による期末棚卸高の算定を問う問題","basis":"棚卸資産の評価に関する会計基準 第6-2項、法人税法施行令 第28条"},{"id":"SA18","area":"資産","gyomu":"在庫管理","topic":"収益性の低下による簿価切下げ","type":"calc","q":"期末の商品Bについて、次の資料から収益性の低下による簿価切下げ額を算定すると、どれになるか。なお、正味売却価額で評価する。<br>数量 200個<br>取得原価 @5,000円<br>見積売価 @5,200円<br>見積販売直接経費 @600円<br>再調達原価 @4,400円","opts":["0円","120,000円","920,000円","80,000円"],"a":3,"expl":"正味売却価額＝5,200円－600円＝@4,600円。取得原価5,000円を下回るので、切下げ額＝(5,000円－4,600円)×200個＝80,000円。0円は売価5,200円と原価だけを比べた値、120,000円は再調達原価を使った値（(5,000円－4,400円)×200個）、920,000円は切下げ後の帳簿価額（4,600円×200個）。","point":"正味売却価額による簿価切下げ額の算定を問う問題","basis":"棚卸資産の評価に関する会計基準 第5項・第7項"},{"id":"SA19","area":"資産","gyomu":"在庫管理","topic":"実地棚卸と棚卸減耗","type":"calc","q":"期末に実地棚卸を行ったところ、商品Cの帳簿数量は1,000個、実地数量は970個であった。取得原価は@800円、正味売却価額は@750円である。棚卸減耗損を算定すると、どれになるか。","opts":["22,500円","24,000円","48,500円","72,500円"],"a":1,"expl":"棚卸減耗損は、帳簿数量と実地数量の差を取得原価で計算する。(1,000個－970個)×800円＝24,000円。22,500円は正味売却価額で計算した値（30個×750円）、48,500円は評価損（970個×(800円－750円)）、72,500円は減耗損と評価損の合計（24,000円＋48,500円）。","point":"実地棚卸で把握した棚卸減耗損の算定を問う問題","basis":"棚卸資産の評価に関する会計基準、原価計算基準（棚卸減耗費）"},{"id":"SA20","area":"資産","gyomu":"在庫管理","topic":"棚卸資産の範囲（預け在庫と預かり在庫）","type":"know","q":"期末の棚卸資産の範囲に関する記述として、最も適切でないものはどれか。","opts":["外部の倉庫業者に保管を委託している自社の商品は、自社の棚卸資産に含める","委託販売のために受託者へ送り、期末に未販売の商品（積送品）は、自社の棚卸資産に含める","得意先から預かっている得意先所有の商品は、自社の倉庫にあるので、自社の棚卸資産に含める","期末に輸送中の仕入商品で、所有権が当社に移っているものは、未着品として自社の棚卸資産に含める"],"a":2,"expl":"棚卸資産に含めるかどうかは、置き場所ではなく所有権（支配）で決める。得意先所有の預かり在庫は自社の倉庫にあっても含めない（c）。外部倉庫の預け在庫（a）、委託先の積送品（b）、所有権が移った輸送中の未着品（d）は、手元になくても自社の棚卸資産に含める。実地棚卸では預かり品を区分して数え、預け在庫は預け先の在庫証明などで確認する。","point":"預け在庫・預かり在庫を含む棚卸資産の範囲を問う問題","basis":"棚卸資産の評価に関する会計基準 第3項、経理・財務サービス・スキルスタンダード（在庫管理）"},{"id":"SA21","area":"資産","gyomu":"固定資産管理","topic":"固定資産の取得価額","type":"calc","q":"製造用の機械を購入し、当期中に事業の用に供した。次の資料から、この機械の取得価額を算定すると、どれになるか。なお、消費税は税抜経理方式で、金額はすべて税抜である。<br>本体価格 3,000,000円<br>引取運賃 80,000円<br>据付費 120,000円<br>試運転費 50,000円<br>購入と同時に結んだ保守契約（1年分）60,000円","opts":["3,250,000円","3,310,000円","3,000,000円","3,575,000円"],"a":0,"expl":"取得価額＝購入代価＋引取運賃など購入のための費用＋据付・試運転など事業の用に供するために直接要した費用。3,000,000円＋80,000円＋120,000円＋50,000円＝3,250,000円。保守契約の60,000円は取得後の役務の対価で取得価額に含めない（期間に応じて費用・前払費用）。3,310,000円は保守料を含めた値、3,000,000円は付随費用を除いた値、3,575,000円は消費税込み（3,250,000円×1.1）の値。","point":"付随費用を含めた固定資産の取得価額の算定を問う問題","basis":"法人税法施行令 第54条第1項第1号、企業会計原則・連続意見書第三"},{"id":"SA22","area":"資産","gyomu":"固定資産管理","topic":"資本的支出と修繕費の区分","type":"know","q":"法人税基本通達7-8-4の形式基準により、その全額を修繕費として損金経理できるものはどれか。なお、いずれも一の計画に基づく1回の支出で、おおむね3年以内の周期で行われるものではない。","opts":["前期末の取得価額が4,000,000円の設備に、明らかに性能を高める改良を行い450,000円を支出した","前期末の取得価額が3,000,000円の設備に、資本的支出か修繕費か明らかでない修理を行い700,000円を支出した","前期末の取得価額が10,000,000円の設備に、資本的支出か修繕費か明らかでない修理を行い1,200,000円を支出した","前期末の取得価額が8,000,000円の設備に、資本的支出か修繕費か明らかでない修理を行い750,000円を支出した"],"a":3,"expl":"20万円未満またはおおむね3年以内の周期のものは修繕費にできる（本問はいずれも該当しない）。区分が明らかでないものは、60万円未満または前期末取得価額のおおむね10%以下なら修繕費にできる。d：750,000円≦8,000,000円×10%＝800,000円で修繕費にできる。b：700,000円は60万円以上で、3,000,000円×10%＝300,000円も超える。c：1,200,000円は10,000,000円×10%＝1,000,000円を超える。aは明らかに資本的支出で、60万円・10%の基準は使えない。なお、bやcも法人税基本通達7-8-5の特例（支出額の30%と前期末取得価額の10%の少ない方を修繕費とする）を使えば一部は修繕費にできるが、全額ではない。","point":"資本的支出と修繕費の形式基準による区分を問う問題","basis":"法人税基本通達 7-8-1・7-8-3・7-8-4"},{"id":"SA23","area":"資産","gyomu":"固定資産管理","topic":"少額減価償却資産と一括償却資産","type":"know","q":"法人税法上の少額の減価償却資産と一括償却資産に関する記述として、最も適切なものはどれか。なお、中小企業者等の特例は考えず、貸付けの用に供する資産ではないものとする。","opts":["取得価額が10万円未満のパソコンは、必ず資産に計上し、耐用年数にわたり償却しなければならない","取得価額が10万円以上20万円未満の減価償却資産は、一括償却資産として、3年間で均等に損金に算入することができる","10万円未満かどうかの判定は、1台ごとではなく、同じ日に購入した資産の合計額で行う","一括償却資産を2年目に除却した場合は、残りの金額をその事業年度に一括して損金に算入しなければならない"],"a":1,"expl":"取得価額20万円未満の資産は、一括償却資産として3年間で均等に（事業年度の月数÷36の割合で）損金算入できる（b正しい）。10万円未満の資産は、事業の用に供した年度に損金経理すれば全額を損金にできる（a誤り）。10万円未満の判定は、通常1単位として取引される単位（1台・1組）ごとに行う（c誤り）。一括償却資産は途中で除却しても、3年間の均等な損金算入をそのまま続ける（d誤り）。","point":"少額減価償却資産と一括償却資産の取扱いを問う問題","basis":"法人税法施行令 第133条・第133条の2、法人税基本通達 7-1-11・7-1-13"},{"id":"SA24","area":"資産","gyomu":"固定資産管理","topic":"200%定率法と期中取得の月割り","type":"calc","q":"当社（事業年度は4月1日〜翌年3月31日）は、2026年7月10日に機械を4,800,000円で取得し、同日から事業の用に供した。法定耐用年数8年、200%定率法（償却率0.250）による当期の減価償却費を算定すると、どれになるか。","opts":["1,200,000円","450,000円","900,000円","800,000円"],"a":2,"expl":"期中に事業の用に供した場合は月割りし、1か月未満の端数は1か月とする。7月〜3月は9か月。4,800,000円×0.250×9/12＝900,000円（調整前償却額1,200,000円は償却保証額4,800,000円×0.07909＝379,632円以上なので償却率で計算）。1,200,000円は月割りを忘れた値、450,000円は定額法（償却率0.125）で計算した値、800,000円は7月を数えず8か月とした値。","point":"減価償却費の算定手続（200%定率法・期中取得の月割り）を問う問題","basis":"法人税法施行令 第48条の2・第59条、減価償却資産の耐用年数等に関する省令 別表第十"},{"id":"SA25","area":"資産","gyomu":"固定資産管理","topic":"建設仮勘定と償却の開始","type":"know","q":"工場の建設のために支払った手付金や中間金は、完成するまでは（ A ）に計上する。完成後は本来の勘定科目に振り替え、（ B ）から減価償却を始める。（ A ）（ B ）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：建設仮勘定　B：事業の用に供した日","A：前払費用　B：事業の用に供した日","A：建設仮勘定　B：建設を開始した日","A：仮払金　B：代金を完済した日"],"a":0,"expl":"建設中の固定資産への支出は建設仮勘定に集め、完成・引渡し後に建物・機械装置などの本勘定へ振り替える。減価償却は、取得した日や代金の支払日ではなく、事業の用に供した日から始める。建設仮勘定のままでは償却しない。前払費用・仮払金は建設中の支出を集める科目ではない。","point":"建設仮勘定の処理と減価償却の開始時期を問う問題","basis":"財務諸表等規則 第22条（建設仮勘定）、法人税法施行令 第13条"},{"id":"SA26","area":"資産","gyomu":"固定資産管理","topic":"固定資産台帳と現物管理","type":"know","q":"固定資産の現物管理に関する記述として、最も適切でないものはどれか。","opts":["固定資産台帳に資産番号・取得日・取得価額・設置場所・管理部署を記録し、現物に資産番号のラベルを貼る","定期的に台帳と現物を照らす実査を行い、所在不明や遊休の資産を把握する","実査で廃棄済みと分かった資産は、所定の承認を得て除却の処理を行い、台帳から抹消する","実査は手間がかかるため、管理部署が自ら作った資産の一覧表を確かめれば、現物との照合は省いてよい"],"a":3,"expl":"現物管理の要は、固定資産台帳と現物を実際に照らす実査である。管理部署が作った一覧表を見るだけでは、現物が実在するか・使われているかは確かめられない（d不適切）。台帳への記録とラベル（a）、定期的な実査（b）、承認を得た除却の処理（c）はいずれも適切。","point":"固定資産台帳と実査による現物管理を問う問題","basis":"経理・財務サービス・スキルスタンダード（固定資産管理：現物管理）"},{"id":"SA27","area":"資産","gyomu":"固定資産管理","topic":"減損の兆候","type":"know","q":"固定資産の減損に係る会計基準において、減損の兆候に該当する例として、最も適切なものはどれか。","opts":["資産グループの営業損益が、当期に初めて小幅の赤字となった","土地の市場価格が、帳簿価額から50%程度以上下落した","設備の稼働率が、前期に比べて5%低下した","減価償却の方法を、定率法から定額法に変更した"],"a":1,"expl":"市場価格の著しい下落（帳簿価額から少なくとも50%程度以上の下落）は減損の兆候に当たる。営業損益は「継続してマイナス」（おおむね過去2期）が兆候で、当期に初めての小幅な赤字だけでは当たらない（a）。5%程度の稼働率の低下は回収可能価額を著しく下げる変化とはいえない（c）。償却方法の変更は兆候ではない（d）。","point":"減損の兆候の判定を問う問題","basis":"固定資産の減損に係る会計基準 二1、固定資産の減損に係る会計基準の適用指針 第12項・第15項"},{"id":"SA28","area":"資産","gyomu":"ソフトウェア","topic":"自社利用ソフトウェアの資産計上の要件","type":"know","q":"研究開発費等に係る会計基準では、「社内利用のソフトウェアについては、その利用により将来の（　　）が確実であると認められる場合には、当該ソフトウェアの取得に要した費用を資産として計上しなければならない」とされている。（　　）内に入るべき最も適切な語句はどれか。","opts":["売上高の増加","利益の確保又は資金の回収","収益獲得又は費用削減","投下資本の回収"],"a":2,"expl":"社内利用（自社利用）のソフトウェアは、その利用により将来の収益獲得または費用削減が確実と認められる場合に資産（無形固定資産）として計上する。完成品を購入した場合が典型例。確実と認められない場合や確実かどうか不明な場合は費用処理する。","point":"自社利用ソフトウェアを資産に計上する要件を問う問題","basis":"研究開発費等に係る会計基準 四3"},{"id":"SA29","area":"資産","gyomu":"ソフトウェア","topic":"自社利用ソフトウェアの償却","type":"calc","q":"当社（事業年度は4月1日〜翌年3月31日）は、自社利用のソフトウェアを2,400,000円で購入し、2026年10月1日から利用を始めた。利用可能期間5年の定額法（残存価額0円）で償却する場合、当期の償却額を算定すると、どれになるか。","opts":["240,000円","480,000円","400,000円","800,000円"],"a":0,"expl":"10月〜3月の6か月分を月割りする。2,400,000円÷5年×6/12＝240,000円。480,000円は月割りを忘れた値、400,000円は3年で6か月分を計算した値（2,400,000円÷3年×6/12）、800,000円は3年で1年分を計算した値。3年は市場販売目的のソフトウェアの見込販売期間の上限で、自社利用は原則5年以内の定額法。","point":"自社利用ソフトウェアの償却額（月割り）の算定を問う問題","basis":"研究開発費及びソフトウェアの会計処理に関する実務指針 第21項、減価償却資産の耐用年数等に関する省令 別表第三"},{"id":"SA30","area":"資産","gyomu":"ソフトウェア","topic":"クラウドサービスの利用料と研究開発費","type":"know","q":"ソフトウェアに関する費用の処理として、最も適切なものはどれか。","opts":["クラウドサービス（SaaS）の年間利用料を前払いした場合は、自社利用のソフトウェアとして無形固定資産に計上し、5年で償却する","研究開発の目的で制作したソフトウェアの制作費は、将来の収益獲得が見込まれれば無形固定資産として計上する","クラウドサービス（SaaS）の利用料は、サービスを受ける期間に応じて費用とし、期末に未経過分があれば前払費用とする","自社利用のソフトウェアは、利用可能期間にかかわらず、すべて3年の定額法で償却しなければならない"],"a":2,"expl":"SaaSは他社のソフトウェアを利用するサービスで、自社がソフトウェアを取得するわけではないため、利用料は役務の対価として期間に応じて費用にし、未経過分は前払費用とする（c正しい、a誤り）。研究開発目的のソフトウェアの制作費は研究開発費として発生時に費用処理する（b誤り）。自社利用のソフトウェアは利用可能期間（原則5年以内）で償却する（d誤り）。","point":"SaaS利用料と研究開発目的ソフトウェアの費用処理を問う問題","basis":"研究開発費等に係る会計基準 三・四、研究開発費及びソフトウェアの会計処理に関する実務指針"},{"id":"KE01","area":"決算","gyomu":"月次業績管理","topic":"月次決算の早期化","type":"know","q":"月次決算の早期化の方策として、<b>最も適切でない</b>ものはどれか。","opts":["金額的重要性の低い費用は、前月実績や合理的な概算額で計上できるルールを定めておく","他部署からの資料の提出期限を月次決算スケジュールに明記し、遅れを日々管理する","正確性を優先し、すべての請求書が到着するまで月次の締めを延ばす","定型的な仕訳は自動仕訳やテンプレートを使い、手入力を減らす"],"a":2,"expl":"月次決算の目的は、経営者が業績を早く知り手を打てるようにすることなので、請求書の到着を待って締めを延ばすのは目的に反する（未着分は見積計上で対応する）。aの重要性の低い項目の概算計上、bの提出期限の明記と管理、dの自動仕訳・テンプレートの活用は、いずれも早期化の代表的な方策である。","point":"月次決算の目的（適時性）と早期化の方策を問う問題","basis":"企業会計原則（重要性の原則）、経理・財務サービス・スキルスタンダード（月次業績管理）"},{"id":"KE02","area":"決算","gyomu":"月次業績管理","topic":"予算実績差異分析（販売価格差異）","type":"calc","q":"次の事例の場合、売上高の販売価格差異を算定すると、どれになるか。なお、販売価格差異は実績の販売数量を基礎に計算する。<br>予算：販売単価2,000円、販売数量5,000個<br>実績：販売単価1,900円、販売数量5,400個","opts":["500,000円（不利差異）","540,000円（不利差異）","800,000円（有利差異）","260,000円（有利差異）"],"a":1,"expl":"販売価格差異＝（実績単価1,900円−予算単価2,000円）×実績数量5,400個＝−540,000円（不利差異）。aは予算数量5,000個を掛けた誤り。cは販売数量差異（5,400個−5,000個）×予算単価2,000円＝800,000円（有利）。dは売上高全体の差異（実績10,260,000円−予算10,000,000円＝260,000円）。","point":"売上高の予算実績差異を価格差異と数量差異に分ける計算を問う問題","basis":"予算管理の実務（売上高差異分析）"},{"id":"KE03","area":"決算","gyomu":"月次業績管理","topic":"予算・実績対比の手続き","type":"know","q":"月次の予算・実績対比の手続きとして、最も適切なものはどれか。","opts":["月次の比較では、年間予算を12で割った額を月次予算として使い、季節による変動や計上時期のずれは考えない","差異の分析は、予算を作った部署には聞かず、経理部だけで原因と対策を決めて報告する","差異の原因が売上の計上時期のずれと分かった場合は、当月の実績を予算の月に振り替えて比較表を作り直す","予算と実績を同じ集計単位・計上基準で比較し、決めた基準を超える差異の原因を予算の責任部署と確かめて報告する"],"a":3,"expl":"予実対比は、予算と実績の集計単位・計上基準をそろえて比較し、金額や比率の基準を超えた差異に絞って、予算に責任を持つ部署と原因を確かめて報告するのが基本。aは季節変動のある事業で月次予算を年額の12分の1にすると、毎月意味のない差異が出る（月次予算は季節性を織り込んで作る）。bは原因を一番よく知る責任部署を通さず、対策も実行されにくい。cは実績を動かすと会計記録と食い違う。計上時期のずれは差異の原因として説明する。","point":"予算・実績対比の正しい手順（比較の前提の統一と例外管理）を問う問題","basis":"予算管理の実務、経理・財務サービス・スキルスタンダード（月次業績管理）"},{"id":"KE04","area":"決算","gyomu":"月次業績管理","topic":"予算の見直し手続き","type":"know","q":"月次業績管理における予算の見直し（修正予算の作成）の手続きとして、最も適切なものはどれか。","opts":["期中に経営環境が大きく変わり、当初予算が業績管理の基準として機能しなくなったときに、所定の承認手続を経て見直す","実績が予算に届かない部門は、部門長の判断で毎月予算額を実績に合わせて修正できる","予算を見直したら当初予算は破棄し、以後は当初予算との比較を行わない","予算の見直しは年度末に一括して行い、期中には行わない"],"a":0,"expl":"予算の見直しは、前提が大きく変わり当初予算では管理の基準にならないときに、取締役会など所定の承認を経て行う。bは部門長の判断で予算を実績に寄せると予算統制が働かない。cは見直し後も当初予算との差異を把握し、見直しの原因と責任を説明できるようにしておく。dは期末に直しても期中の管理に使えず、見直しの意味がない。","point":"予算見直しの要件（前提の大きな変化）と承認手続を問う問題","basis":"予算管理の実務、経理・財務サービス・スキルスタンダード（月次業績管理・予算見直し）"},{"id":"KE05","area":"決算","gyomu":"月次業績管理","topic":"月次での賞与の見積計上","type":"calc","q":"3月決算の当社は、夏季賞与（支給対象期間12月1日〜5月31日、6月支給）の支給見込額を4,200,000円と見積もった。賞与と会社負担の社会保険料（賞与額の15%）を月割りで見積計上する場合、4月の月次決算で計上する賞与引当金繰入額と法定福利費の合計はどれか。","opts":["700,000円","402,500円","805,000円","966,000円"],"a":2,"expl":"支給対象期間は6か月なので、月額は賞与4,200,000円÷6＝700,000円、社会保険料700,000円×15%＝105,000円、合計805,000円。aは社会保険料の計上漏れ。bは（4,200,000円×1.15）÷12で、年12か月で割った誤り。dは（4,200,000円×1.15）÷5で、支給対象期間の月数を5か月と数え誤った誤り。","point":"賞与を支給対象期間で月割りし、会社負担の社会保険料も見積計上する月次処理を問う問題","basis":"企業会計原則注解18（引当金）、日本公認会計士協会 未払従業員賞与の財務諸表における表示科目について"},{"id":"KE06","area":"決算","gyomu":"月次業績管理","topic":"月次での減価償却費の計上","type":"calc","q":"3月決算の当社は、期首の保有資産について見積もった年間の減価償却費18,000,000円を月割りで計上している。8月1日に機械（取得原価6,000,000円、耐用年数5年、残存価額0円、定額法）を取得し、同日から使い始めた。8月の月次決算で計上する減価償却費はどれか。","opts":["1,500,000円","1,600,000円","2,000,000円","2,700,000円"],"a":1,"expl":"既存資産18,000,000円÷12＝1,500,000円、新しい機械6,000,000円÷5年÷12＝100,000円、合計1,600,000円。aは新規取得資産の計上漏れ。cは取得原価6,000,000円を耐用年数で割らずに12か月で割った誤り（500,000円）。dは新しい機械の年間償却費1,200,000円を8月に全額計上した誤り。","point":"年間見積額の月割りと期中取得資産の月次償却を問う問題","basis":"企業会計原則 第三 五（減価償却）、経理・財務サービス・スキルスタンダード（月次業績管理）"},{"id":"KE07","area":"決算","gyomu":"月次業績管理","topic":"KPI（売上債権回転日数）","type":"calc","q":"次の資料から9月末の売上債権回転日数を算定すると、どれになるか。直近3か月の売上高を基礎とし、3か月を90日とする。<br>9月末の売上債権残高：36,000,000円<br>7月〜9月の売上高合計：81,000,000円","opts":["13.3日","162.2日","2.25日","40日"],"a":3,"expl":"1日あたり売上高＝81,000,000円÷90日＝900,000円。回転日数＝36,000,000円÷900,000円＝40日。aは3か月の売上高を1か月分（30日）とみなした誤り。bは3か月の売上高を1年分（365日）とみなした誤り。dは81,000,000円÷36,000,000円＝2.25で、3か月間の回転率（回）を日数と取り違えた誤り。","point":"月次で追うKPIである売上債権回転日数の計算を問う問題","basis":"経営分析の実務（売上債権回転日数＝売上債権÷1日あたり売上高）"},{"id":"KE08","area":"決算","gyomu":"単体決算業務","topic":"決算スケジュールの作成","type":"know","q":"年度決算のスケジュールの作成として、最も適切なものはどれか。","opts":["決算発表日・監査日程・株主総会日などの期限から逆算して、作業ごとの期限と担当部署を決める","他部署からの資料の提出期限は、各部署の繁忙を考えて、経理部の作業期限とは別に各部署に決めてもらう","前年のスケジュールを基本とし、当年の休日の並びや監査日程が変わっても、作業の順番と日数は前年どおりとする","監査法人とは棚卸立会と残高確認の日程だけを事前に決め、期末監査の日程は決算数値が固まってから決める"],"a":0,"expl":"決算スケジュールは、外部への期限（決算発表・監査・株主総会・申告）から逆算し、作業・期限・担当を決める。bは他部署の資料の期限も、逆算した経理の作業期限に合わせて決めないと決算全体が遅れる。cは当年の暦や監査日程に合わせて毎年見直す。dは期末監査の日程も決算前に調整しておかないと、決算発表日に間に合わない。","point":"決算スケジュールの組み方（期限からの逆算と関係部署の巻き込み）を問う問題","basis":"経理・財務サービス・スキルスタンダード（単体決算業務・決算スケジュール）"},{"id":"KE09","area":"決算","gyomu":"単体決算業務","topic":"長期前払費用の会計処理","type":"calc","q":"3月決算の当社は、2025年10月1日に3年分の保険料3,600,000円を一括で支払い、全額を長期前払費用に計上した。保険料は月割りで費用化する。2026年3月31日の決算整理後の貸借対照表で、長期前払費用（投資その他の資産）として表示する金額はどれか。","opts":["3,000,000円","1,800,000円","1,200,000円","2,400,000円"],"a":1,"expl":"月額3,600,000円÷36か月＝100,000円。当期の費用は10月〜3月の6か月で600,000円、残りは3,000,000円。このうち決算日の翌日から1年以内（2026年4月〜2027年3月）に費用となる1,200,000円は前払費用（流動資産）に振り替え、残る1,800,000円が長期前払費用。aは流動資産への振替漏れ。cは流動資産に振り替える額。dは当期の費用化600,000円を差し引き忘れた誤り。","point":"長期前払費用の費用化と1年基準による流動資産への振替を問う問題","basis":"企業会計原則注解5（経過勘定）・注解16（前払費用の1年基準）、財務諸表等規則"},{"id":"KE10","area":"決算","gyomu":"単体決算業務","topic":"経過勘定","type":"know","q":"経過勘定に関する記述として、最も適切なものはどれか。","opts":["未払費用は、役務の提供を受けて請求書を受け取った確定債務のうち、未払いのものを計上する勘定である","未収収益は、商品を販売した代金のうち、まだ回収していないものを計上する勘定である","前払費用は、決算日の翌日から1年を超えて費用となる部分も含めて、すべて流動資産に表示する","前受収益は、継続して役務を提供する契約で、まだ提供していない役務に対して受け取った対価である"],"a":3,"expl":"前受収益は、一定の契約に従い継続して役務を提供する場合に、まだ提供していない役務に対して受け取った対価である。aは未払金の説明で、未払費用は継続的な役務のうち提供済みで支払期日が来ていない対価。bは売掛金の説明。cは1年を超えて費用となる部分は長期前払費用として投資その他の資産に表示する。","point":"経過勘定（前払・前受・未払・未収）の定義と未払金・売掛金との違いを問う問題","basis":"企業会計原則注解5（経過勘定項目）・注解16"},{"id":"KE11","area":"決算","gyomu":"単体決算業務","topic":"経過勘定（未払利息）","type":"calc","q":"3月決算の当社は、2025年12月1日に60,000,000円を年利2.4%で借り入れた。利息は毎年5月末と11月末に、それまでの6か月分を後払いする。2026年3月31日の決算で計上する未払費用（未払利息）はどれか。利息は月割りで計算する。","opts":["360,000円","720,000円","480,000円","1,440,000円"],"a":2,"expl":"年間利息＝60,000,000円×2.4%＝1,440,000円。12月1日〜3月31日の4か月分を未払計上するので、1,440,000円×4/12＝480,000円。aは3か月分（1月〜3月）で数えた誤り。bは次の利払日までの6か月分。dは1年分。","point":"借入金利息の未払計上（経過期間の月割り）を問う問題","basis":"企業会計原則注解5（未払費用）"},{"id":"KE12","area":"決算","gyomu":"単体決算業務","topic":"引当金の計上要件","type":"know","q":"企業会計原則注解18では、将来の特定の費用又は損失であって、その発生が当期以前の事象に起因し、発生の可能性が（　A　）、かつ、その金額を（　B　）場合には、当期の負担に属する金額を引当金に繰り入れるとしている。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：高く　B：合理的に見積ることができる","A：高く　B：確定できる","A：ある　B：合理的に見積ることができる","A：低くない　B：確定できる"],"a":0,"expl":"引当金の4要件は、①将来の特定の費用又は損失、②発生が当期以前の事象に起因、③発生の可能性が高い、④金額を合理的に見積ることができる。金額が確定している必要はなく（確定していれば未払金等の債務）、発生の可能性は「ある」「低くない」では足りず「高い」ことが要る。","point":"引当金の計上要件（注解18の4要件）を問う問題","basis":"企業会計原則注解18（引当金について）"},{"id":"KE13","area":"決算","gyomu":"単体決算業務","topic":"決算整理の統制（勘定残高の検証）","type":"know","q":"決算整理における勘定残高の検証として、<b>最も適切でない</b>ものはどれか。","opts":["売掛金の総勘定元帳の残高と得意先別の補助簿の残高を照合し、差異があれば原因を調べる","仮払金・仮受金は内容を調べて正しい勘定に振り替え、残る残高は内容と精算予定を明細にまとめる","預金残高は銀行の残高証明書と照合し、差異は銀行勘定調整表で説明する","総勘定元帳と補助簿の差異は、原因が分からなくても補助簿に合わせて雑損失または雑収入で調整して締める"],"a":3,"expl":"元帳と補助簿の差異は誤謬や不正の兆候であり、原因を突き止めて正しい勘定で修正するのが統制の基本。原因不明のまま雑損益で埋めると、誤りや不正を見逃す。a・b・cはいずれも決算での勘定残高の検証として適切な手続である。","point":"決算整理での勘定残高の検証（補助簿・外部証憑との照合）と差異の扱いを問う問題","basis":"財務報告に係る内部統制の評価及び監査の基準（決算・財務報告プロセス）、経理・財務サービス・スキルスタンダード（単体決算業務）"},{"id":"KE14","area":"決算","gyomu":"単体決算業務","topic":"退職給付会計の基本","type":"know","q":"退職給付会計（原則法）に関する記述として、最も適切なものはどれか。","opts":["退職給付債務は、期末に全従業員が自己都合で退職した場合の要支給額であり、割引計算は行わない","個別財務諸表の退職給付引当金は、退職給付債務に未認識の数理計算上の差異等を加減した額から、年金資産を控除して計上する","勤務費用は、期首の退職給付債務に割引率を掛けて計算する","年金資産の期待運用収益は、退職給付費用に加算する"],"a":1,"expl":"個別財務諸表では当面の間、未認識数理計算上の差異と未認識過去勤務費用を負債に計上せず、退職給付債務にこれらを加減した額から年金資産を控除した額を退職給付引当金とする。aは小規模企業等の簡便法の考え方で、原則法は将来の見込額を割り引いて計算する。cは利息費用の説明。dは期待運用収益は退職給付費用から控除する。","point":"退職給付引当金の計上額と退職給付費用の構成要素を問う問題","basis":"企業会計基準第26号「退職給付に関する会計基準」（14項・39項など）"},{"id":"KE15","area":"決算","gyomu":"単体決算業務","topic":"収益認識の5ステップ","type":"know","q":"収益認識に関する会計基準の5つのステップで、「取引価格を契約における履行義務に配分する」ステップの直前に行うものはどれか。","opts":["顧客との契約を識別する","契約における履行義務を識別する","取引価格を算定する","履行義務を充足した時に又は充足するにつれて収益を認識する"],"a":2,"expl":"5つのステップは、①顧客との契約を識別、②履行義務を識別、③取引価格を算定、④取引価格を履行義務に配分、⑤履行義務の充足により収益を認識、の順。配分（④）の直前は取引価格の算定（③）。","point":"収益認識の5ステップの順序を問う問題","basis":"企業会計基準第29号「収益認識に関する会計基準」17項"},{"id":"KE16","area":"決算","gyomu":"単体決算業務","topic":"本人と代理人の区分","type":"calc","q":"当社は、仕入先が顧客に直接発送する商品の販売を仲介している。当社は商品が顧客に移転する前に商品を支配しておらず、在庫リスクを負わず、販売価格も仕入先が決める。当社が顧客から1,000,000円を受け取り、仕入先に850,000円を支払った場合、当社が計上する収益の額はどれか。","opts":["150,000円","1,000,000円","850,000円","0円"],"a":0,"expl":"商品が顧客に移転する前に支配しておらず、在庫リスクも価格決定の裁量もないので、当社は代理人に当たる。代理人は受け取る対価から仕入先に支払う額を差し引いた純額（報酬・手数料）を収益とするため、1,000,000円−850,000円＝150,000円。bは本人として総額で計上した誤り。cは仕入先に払う額。dは手数料分の収益は認識する。","point":"本人と代理人の判定と、代理人の場合の純額での収益計上を問う問題","basis":"企業会計基準第29号「収益認識に関する会計基準」47項・48項、企業会計基準適用指針第30号 39項〜47項"},{"id":"KE17","area":"決算","gyomu":"単体決算業務","topic":"後発事象（修正後発事象）","type":"know","q":"3月決算の会社で、決算日後、監査報告書日までに次の事象が生じた。修正後発事象に該当するものはどれか。","opts":["4月に主力工場が火災で焼失した","5月の取締役会で新株の発行を決議した","4月に他社の株式を取得して子会社にした","決算日前から係争中だった損害賠償請求訴訟で、4月に判決が確定し賠償額が決まった"],"a":3,"expl":"修正後発事象は、発生の原因が決算日現在すでに存在し、決算日後にその状況について追加の証拠が得られたもので、当期の財務諸表を修正する。決算日前からの訴訟の判決確定はこれに当たる。a・b・cは決算日後に新たに生じた事象で、翌期以降に影響する開示後発事象（注記の対象）である。","point":"修正後発事象と開示後発事象の区別を問う問題","basis":"日本公認会計士協会 監査・保証実務委員会報告第76号「後発事象に関する監査上の取扱い」、会社計算規則（重要な後発事象に関する注記）"},{"id":"KE18","area":"決算","gyomu":"単体決算業務","topic":"会計方針の変更と見積りの変更","type":"know","q":"会計上の変更及び誤謬の訂正に関する会計基準による区分で、「会計上の見積りの変更」に該当するものはどれか。","opts":["棚卸資産の評価方法を総平均法から移動平均法に変えた","新たな事実が分かったため、機械装置の残りの耐用年数を短くした","営業外費用の「その他」に含めていた項目を、金額が大きくなったため独立の科目で表示した","前期の減価償却費の計算誤りが当期に見つかり、前期の財務諸表を修正再表示した"],"a":1,"expl":"新たな情報により耐用年数を見直すのは会計上の見積りの変更で、遡及処理せず変更した期以降に反映する。aは会計方針の変更（原則として遡及適用）。cは表示方法の変更（財務諸表の組替え）。dは過去の誤謬の訂正（修正再表示）。","point":"会計方針の変更・表示方法の変更・見積りの変更・誤謬の訂正の区別を問う問題","basis":"企業会計基準第24号「会計方針の開示、会計上の変更及び誤謬の訂正に関する会計基準」4項・17項"},{"id":"KE19","area":"決算","gyomu":"連結決算業務","topic":"子会社の判定（支配力基準）","type":"know","q":"P社と各社の関係が次のとおりであるとき、P社の子会社となるのはどれか。<br>A社：P社が議決権の45%を所有し、P社の役員がA社の取締役会の構成員の過半数を占めている。<br>B社：P社が議決権の35%、P社と緊密な者が15%を所有している。ほかに支配を示す事実はない。<br>C社：P社が議決権の60%を所有しているが、C社は更生手続開始の決定を受けており、有効な支配従属関係が存在しないと認められる。","opts":["A社のみ","A社及びB社","A社及びC社","A社、B社及びC社"],"a":0,"expl":"A社は議決権40%以上50%以下で、P社の役員が取締役会の過半数を占めるので子会社。B社はP社と緊密な者を合わせても50%で過半数に届かず、ほかの要件もないので子会社ではない（20%以上なので関連会社）。C社は更生会社で有効な支配従属関係がないため、子会社に含めない。","point":"支配力基準による子会社の判定（40%以上50%以下の要件・更生会社の除外）を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」6項・7項"},{"id":"KE20","area":"決算","gyomu":"連結決算業務","topic":"持分法","type":"know","q":"持分法に関する記述として、最も適切なものはどれか。","opts":["持分法は、被投資会社の資産と負債を投資会社の財務諸表に合算する方法である","関連会社から受け取った配当金は営業外収益に計上し、投資の額は変えない","関連会社の当期純損益のうち投資会社の持分に相当する額を投資の額に加減し、持分法による投資損益として計上する","議決権の所有割合が20%未満の会社は、どのような場合も関連会社にならない"],"a":2,"expl":"持分法は、被投資会社の純資産と損益のうち投資会社の持分を、投資の額の修正で反映する方法（一行連結）。aは連結（全部連結）の説明。bは受取配当金は投資の額から減らす。dは15%以上20%未満でも、役員の派遣や重要な融資などの要件を満たせば関連会社になる。","point":"持分法の仕組みと関連会社の範囲（影響力基準）を問う問題","basis":"企業会計基準第16号「持分法に関する会計基準」4項・5項・12項・14項"},{"id":"KE21","area":"決算","gyomu":"連結決算業務","topic":"投資と資本の相殺消去（のれん）","type":"calc","q":"P社は当期末にS社の発行済株式の70%を56,000,000円で取得し、支配を獲得した。同日のS社の資本金は50,000,000円、利益剰余金は20,000,000円で、土地（帳簿価額10,000,000円）の時価は14,000,000円であった。連結上ののれんの額はどれか。税効果は考慮しない。","opts":["7,000,000円","3,000,000円","負ののれん18,000,000円","4,200,000円"],"a":3,"expl":"子会社の資産・負債は支配獲得日の時価で評価するので、評価差額4,000,000円（14,000,000円−10,000,000円）を資本に加える。S社の資本＝50,000,000円＋20,000,000円＋4,000,000円＝74,000,000円、P社持分＝74,000,000円×70%＝51,800,000円、のれん＝56,000,000円−51,800,000円＝4,200,000円。aは評価差額を入れ忘れた誤り。bは評価差額の全額を親会社持分とした誤り。cは持分比率を掛け忘れた誤り。","point":"子会社の資産の時価評価と、投資と資本の相殺消去によるのれんの計算を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」20項・23項・24項、企業会計基準第21号「企業結合に関する会計基準」"},{"id":"KE22","area":"決算","gyomu":"連結決算業務","topic":"非支配株主持分","type":"calc","q":"P社はS社の議決権の80%を所有している。当期のS社の当期純利益は15,000,000円で、S社は期中に5,000,000円の配当を支払った。のれんと未実現利益はないものとする。連結上、非支配株主持分の当期の純増加額（期末残高−期首残高）はどれか。","opts":["3,000,000円","2,000,000円","1,000,000円","8,000,000円"],"a":1,"expl":"非支配株主持分は、非支配株主に帰属する当期純利益15,000,000円×20%＝3,000,000円だけ増え、非支配株主への配当5,000,000円×20%＝1,000,000円だけ減る。増加額は3,000,000円−1,000,000円＝2,000,000円。aは非支配株主に帰属する当期純利益だけで、配当による減少を引き忘れた誤り。cは配当分だけの額。dは（15,000,000円−5,000,000円）×80%で、親会社の持分と取り違えた誤り。","point":"子会社の利益と配当が非支配株主持分に与える影響を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」26項・39項"},{"id":"KE23","area":"決算","gyomu":"連結決算業務","topic":"未実現利益の消去（ダウンストリーム）","type":"calc","q":"P社（親会社）は、議決権の80%を所有するS社に商品を販売している。P社の売上総利益率は売価の25%である。S社の期末商品のうちP社から仕入れた分は4,000,000円である。連結上消去する未実現利益の額と、そのうち非支配株主持分に負担させる額の組み合わせとして、最も適切なものはどれか。税効果は考慮しない。","opts":["消去額1,000,000円・非支配株主の負担0円","消去額1,000,000円・非支配株主の負担200,000円","消去額800,000円・非支配株主の負担0円","消去額800,000円・非支配株主の負担160,000円"],"a":0,"expl":"未実現利益＝4,000,000円×25%＝1,000,000円で、全額を消去する。親会社から子会社への販売（ダウンストリーム）では、利益を計上したのは親会社なので全額を親会社が負担し、非支配株主には負担させない。bはアップストリーム（子会社から親会社への販売）の処理。c・dは利益率を原価に対する率（4,000,000円×25/125＝800,000円）と取り違えた誤り。","point":"ダウンストリームの未実現利益の消去額と負担者を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」36項・38項"},{"id":"KE24","area":"決算","gyomu":"連結決算業務","topic":"内部取引と債権債務の消去","type":"know","q":"連結会社間の取引と債権債務の消去に関する記述として、最も適切なものはどれか。","opts":["連結会社間の貸付金と借入金は消去するが、それに係る受取利息と支払利息は消去しない","子会社に対する売掛金に設定した貸倒引当金は、売掛金を相殺消去しても修正しない","親会社の売掛金と子会社の買掛金が一致しない場合は、未達取引などの原因を確かめて調整したうえで相殺消去する","連結会社間の売上高と仕入高は、親会社と子会社の決算日が同じ場合に限って消去する"],"a":2,"expl":"連結会社間の債権債務に差異があれば、未達や計上時期のずれなどの原因を確かめて調整してから相殺する。aは利息などの取引高も消去する。bは消去した債権に対応する貸倒引当金も修正する。dは決算日が異なっても連結会社間の取引は消去する（重要な不一致は調整する）。","point":"内部取引・債権債務の相殺消去と、照合で差異が出たときの手順を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」16項・31項・35項"},{"id":"KE25","area":"決算","gyomu":"連結決算業務","topic":"のれんと負ののれん","type":"know","q":"企業結合に関する会計基準では、のれんは資産に計上し（　A　）のその効果の及ぶ期間にわたって規則的に償却し、負ののれんは（　B　）としている。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：5年以内　B：生じた事業年度の利益として処理する","A：20年以内　B：生じた事業年度の利益として処理する","A：20年以内　B：20年以内で規則的に償却する","A：5年以内　B：20年以内で規則的に償却する"],"a":1,"expl":"のれんは20年以内のその効果の及ぶ期間にわたり、定額法その他の合理的な方法で規則的に償却する。負ののれんは、資産・負債の識別と配分を見直してもなお生じる場合、生じた事業年度の利益として処理する（償却はしない）。","point":"のれんの償却期間の上限と負ののれんの処理を問う問題","basis":"企業会計基準第21号「企業結合に関する会計基準」32項・33項"},{"id":"KE26","area":"決算","gyomu":"連結決算業務","topic":"連結パッケージ","type":"know","q":"連結パッケージ（子会社から連結決算に必要な情報を集める報告様式）の運用として、最も適切なものはどれか。","opts":["様式は子会社の会計システムに合わせて各社で決めてよく、親会社が受け取った後に科目を読み替えて集計する","内部取引の照合は、各社がパッケージを提出した後に親会社が一括して行い、子会社どうしの照合は求めない","在外子会社の数値は、親会社が受け取った現地通貨の金額に、すべての科目とも期末の為替相場を掛けて換算する","科目・会計方針・内部取引の報告欄をそろえた様式を配り、回収時に内部取引の照合結果と前期からの増減理由を確かめる"],"a":3,"expl":"連結パッケージは、科目体系・会計方針・内部取引の報告をグループで統一した様式で集め、回収時に内部取引の照合や増減分析で誤りを早く見つける。aは各社ばらばらの様式を親会社で読み替えると、誤りが入りやすく回収も遅れる。bは子会社どうしで事前に照合しておかないと、消去の差異が連結作業の終盤に出て手戻りになる。cは在外子会社の換算は、資産・負債は決算時の為替相場、純資産（資本）は取得時（発生時）の為替相場、収益・費用は原則として期中平均相場で行う。すべてを期末の為替相場で換算するのではない。","point":"連結パッケージの設計と回収時の検証手続を問う問題","basis":"企業会計基準第22号「連結財務諸表に関する会計基準」17項（会計方針の統一）、外貨建取引等会計処理基準 三（在外子会社等の財務諸表項目の換算）"},{"id":"KE27","area":"決算","gyomu":"外部開示業務","topic":"会社法の計算書類","type":"know","q":"会社法上の計算書類（株式会社が各事業年度に作成するもの）に<b>含まれない</b>ものはどれか。","opts":["キャッシュ・フロー計算書","株主資本等変動計算書","個別注記表","損益計算書"],"a":0,"expl":"会社法の計算書類は、貸借対照表・損益計算書・株主資本等変動計算書・個別注記表の4つ。キャッシュ・フロー計算書は金融商品取引法の財務諸表では作るが、会社法の計算書類には含まれない。","point":"会社法の計算書類の範囲（金融商品取引法の財務諸表との違い）を問う問題","basis":"会社法第435条第2項、会社計算規則第59条第1項"},{"id":"KE28","area":"決算","gyomu":"外部開示業務","topic":"有価証券報告書と半期報告書","type":"know","q":"2026年4月1日現在の金融商品取引法の開示制度に関する記述として、最も適切なものはどれか。対象は3月決算の上場会社とする。","opts":["第1四半期と第3四半期について、金融商品取引法上の四半期報告書を提出する","半期報告書は取引所の規則による開示書類であり、金融商品取引法上の提出義務はない","有価証券報告書は、事業年度経過後3か月以内に提出する","有価証券報告書は、定時株主総会の終了後45日以内に提出する"],"a":2,"expl":"有価証券報告書は事業年度経過後3か月以内に提出する。aは2024年4月1日施行の改正で金融商品取引法上の四半期報告書は廃止され、第1・第3四半期は取引所規則の四半期決算短信に一本化された。bは上場会社は金融商品取引法上の半期報告書の提出が義務である。dは期限の起点も日数も誤り。","point":"有価証券報告書の提出期限と、四半期報告書廃止後の半期報告書制度を問う問題","basis":"金融商品取引法第24条第1項・第24条の5第1項、金融商品取引法等の一部を改正する法律（2023年11月成立、2024年4月1日施行）"},{"id":"KE29","area":"決算","gyomu":"外部開示業務","topic":"決算短信","type":"know","q":"決算短信に関する記述として、最も適切なものはどれか。","opts":["金融商品取引法に基づき、内閣総理大臣に提出する書類である","取引所の適時開示の規則に基づく開示であり、決算の内容が定まったときに直ちに開示する","会社法に基づき、定時株主総会の招集通知に添付する書類である","監査法人の監査報告書を受け取った後でなければ開示できない"],"a":1,"expl":"決算短信は取引所の上場規程に基づく適時開示で、決算の内容が定まったら直ちに開示する（取引所は期末後45日以内の開示を適当、30日以内をより望ましいとしている）。aは有価証券報告書など法定開示の説明。cは計算書類・事業報告の説明。dは決算短信は監査の終了を開示の要件としていない。","point":"決算短信の根拠（取引所規則）と開示のタイミングを問う問題","basis":"東京証券取引所 有価証券上場規程第404条、決算短信・四半期決算短信作成要領等"},{"id":"KE30","area":"決算","gyomu":"外部開示業務","topic":"計算書類の附属明細書","type":"know","q":"会社法の計算書類に係る附属明細書に記載する事項として、最も適切なものはどれか。","opts":["引当金の明細","役員の報酬等の総額","主要な借入先と借入額","大株主の状況"],"a":0,"expl":"計算書類に係る附属明細書には、有形固定資産及び無形固定資産の明細、引当金の明細、販売費及び一般管理費の明細などを記載する。役員の報酬等・主要な借入先・大株主の状況は、いずれも（公開会社の）事業報告に記載する事項である。","point":"計算書類の附属明細書と事業報告の記載事項の区別を問う問題","basis":"会社法第435条第2項、会社計算規則第117条、会社法施行規則第120条〜第122条"},{"id":"ZE01","area":"税務","gyomu":"税効果計算業務","topic":"税効果会計の目的","type":"know","q":"税効果会計は、法人税等の額を適切に期間配分することにより、（　　）を合理的に対応させることを目的とする手続である。（　　）内に入るべき最も適切な語句はどれか。","opts":["将来の法人税等の納付額と、その納付時期","税務上の課税所得の金額と、会計上の利益の金額","貸借対照表の繰延税金資産と繰延税金負債の金額","法人税等を控除する前の当期純利益と法人税等"],"a":3,"expl":"税効果会計は、会計と税務の資産・負債の差（一時差異）について法人税等を期間配分し、税引前当期純利益と法人税等を対応させる手続である（d）。納付額や納付時期を決めるのは税務計算そのもので、税効果会計の目的ではない（a）。課税所得と会計上の利益はそもそも一致させるものではない（b）。繰延税金資産・負債は期間配分の結果として計上されるもので、両者を対応させるのが目的ではない（c）。","point":"税効果会計の目的（税引前当期純利益と法人税等の対応）を問う問題","basis":"税効果会計に係る会計基準 第一（目的）"},{"id":"ZE02","area":"税務","gyomu":"税効果計算業務","topic":"永久差異","type":"know","q":"次の税務調整項目のうち、税効果会計の対象とならない（永久差異に該当する）ものとして、最も適切なものはどれか。","opts":["受取配当金の益金不算入額","賞与引当金の損金不算入額","減価償却費の償却限度超過額","当期の所得に係る未払事業税"],"a":0,"expl":"受取配当金の益金不算入額は、将来にわたって課税所得に戻ることがない永久差異で、税効果会計の対象外（a）。賞与引当金は支払時に損金算入される（b）、償却超過額は将来の償却や売却で認容される（c）、事業税は申告・納付した年度に損金算入される（d）ため、いずれも将来減算一時差異として税効果の対象になる。","point":"永久差異と一時差異の区別を問う問題","basis":"税効果会計に係る会計基準 第二 一、税効果会計に係る会計基準の適用指針"},{"id":"ZE03","area":"税務","gyomu":"税効果計算業務","topic":"繰延税金資産・負債の表示","type":"know","q":"貸借対照表において、繰延税金資産は（　A　）の区分に、繰延税金負債は（　B　）の区分に表示する。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：流動資産　B：流動負債","A：関連する資産により流動資産か投資その他の資産　B：関連する負債により流動負債か固定負債","A：投資その他の資産　B：流動負債","A：投資その他の資産　B：固定負債"],"a":3,"expl":"2018年の税効果会計基準の一部改正で、繰延税金資産は投資その他の資産、繰延税金負債は固定負債に表示することになった（d）。bは改正前の流動・固定の分類による表示で、現行基準では採らない。a・cも現行の表示区分と合わない。","point":"繰延税金資産・負債の貸借対照表上の表示区分を問う問題","basis":"企業会計基準第28号「『税効果会計に係る会計基準』の一部改正」第2項"},{"id":"ZE04","area":"税務","gyomu":"税効果計算業務","topic":"繰延税金資産の回収可能性（企業の分類）","type":"know","q":"繰延税金資産の回収可能性に関する適用指針で（分類3）に該当する企業の取扱いとして、最も適切なものはどれか。なお、長期性の一時差異などの例外的な取扱いは考えない。","opts":["スケジューリングの結果にかかわらず、将来減算一時差異に係る繰延税金資産の全額に回収可能性がある","おおむね5年以内の課税所得の見積りによるスケジューリングで、回収が見込まれる額に回収可能性がある","翌期の課税所得の見積額に基づき、翌期に解消が見込まれる一時差異に係る額にのみ回収可能性がある","将来の課税所得を合理的に見積もれないため、原則として繰延税金資産の回収可能性はない"],"a":1,"expl":"（分類3）は課税所得が大きく増減しているが重要な税務上の欠損金は生じていない企業で、将来の合理的な見積可能期間（おおむね5年）以内の一時差異等加減算前課税所得の見積額に基づき、スケジューリングで回収が見込まれる額に回収可能性がある（b）。aは（分類1）、cは（分類4）、dは（分類5）の取扱い。","point":"企業の分類に応じた繰延税金資産の回収可能性の判断を問う問題","basis":"企業会計基準適用指針第26号「繰延税金資産の回収可能性に関する適用指針」第17項〜第31項"},{"id":"ZE05","area":"税務","gyomu":"税効果計算業務","topic":"繰延税金資産の計算","type":"calc","q":"次の資料により、当期末の貸借対照表に計上する繰延税金資産の額を算定すると、どれになるか。法定実効税率は30%、回収可能性に問題はないものとする。<br><table><tr><td>賞与引当金の損金不算入額</td><td>2,000,000円</td></tr><tr><td>減価償却費の償却限度超過額（累計）</td><td>1,000,000円</td></tr><tr><td>未払事業税</td><td>300,000円</td></tr><tr><td>交際費等の損金不算入額</td><td>500,000円</td></tr></table>","opts":["900,000円","990,000円","1,140,000円","2,310,000円"],"a":1,"expl":"将来減算一時差異＝2,000,000円＋1,000,000円＋300,000円＝3,300,000円。繰延税金資産＝3,300,000円×30%＝990,000円（b）。交際費等の損金不算入額は永久差異なので含めない。900,000円は未払事業税を落とした額（3,000,000円×30%）、1,140,000円は交際費まで含めた額（3,800,000円×30%）、2,310,000円は3,300,000円×(1−30%)と税率を取り違えた額。","point":"一時差異と永久差異を区別して繰延税金資産を算定できるかを問う問題","basis":"税効果会計に係る会計基準 第二 二"},{"id":"ZE06","area":"税務","gyomu":"税効果計算業務","topic":"法人税等調整額","type":"calc","q":"当期の税引前当期純利益は10,000,000円。前期末に税効果を適用した賞与引当金1,000,000円が当期に全額支払われ、課税所得は9,000,000円、法人税、住民税及び事業税は2,700,000円となった。ほかに差異はなく、法定実効税率は30%である。法人税等調整額を加減した後の法人税等の合計額を算定すると、どれになるか。","opts":["2,400,000円","2,700,000円","3,000,000円","3,700,000円"],"a":2,"expl":"前期末の繰延税金資産＝1,000,000円×30%＝300,000円が当期に取り崩され、法人税等調整額300,000円（借方＝法人税等の増加）。合計＝2,700,000円＋300,000円＝3,000,000円（c）で、税引前当期純利益10,000,000円×30%と一致する。2,400,000円は調整額を逆の向きに引いた額、2,700,000円は調整額を入れていない額、3,700,000円は差異の額1,000,000円をそのまま足した額。","point":"一時差異の解消時に法人税等調整額の向きと金額を判断できるかを問う問題","basis":"税効果会計に係る会計基準 第二 二、第三"},{"id":"ZE07","area":"税務","gyomu":"消費税申告業務","topic":"法人の消費税申告期限の延長","type":"know","q":"3月決算の法人（課税事業者）が、法人税の確定申告書の提出期限の延長の特例を受けている。消費税の確定申告期限の取扱いとして、最も適切なものはどれか。","opts":["法人税の延長の特例を受けていれば、届出をしなくても消費税の申告期限も1か月延長される","消費税の申告期限は課税期間終了後2か月以内で、延長する手段はない","「消費税申告期限延長届出書」を出せば2か月延長され、利子税もかからない","「消費税申告期限延長届出書」で1か月延長されるが、延長期間の利子税がかかる"],"a":3,"expl":"法人税の申告期限の延長の特例を受ける法人が「消費税申告期限延長届出書」を提出すると、消費税の確定申告期限が1か月延長される。延長期間の消費税・地方消費税には利子税がかかる（d）。法人税の延長だけでは消費税は延長されない（a）。延長の制度はある（b）。延長は1か月で、利子税もかかる（c）。","point":"消費税申告手続の留意点（申告期限延長の届出と利子税）を問う問題","basis":"消費税法第45条の2、法人税法第75条の2"},{"id":"ZE08","area":"税務","gyomu":"消費税申告業務","topic":"消費税の中間申告","type":"calc","q":"前課税期間（12か月）の確定消費税額（地方消費税を除く）が6,000,000円の法人について、当課税期間の中間申告の回数と1回あたりの中間納付税額（地方消費税を除く）の組み合わせとして、最も適切なものはどれか。仮決算は行わない。","opts":["年1回・3,000,000円","年3回・1,500,000円","年3回・2,000,000円","年11回・500,000円"],"a":1,"expl":"前課税期間の確定消費税額が400万円超4,800万円以下なので中間申告は年3回。1回あたり＝6,000,000円×3/12＝1,500,000円（b）。年1回は48万円超400万円以下、年11回は4,800万円超の場合。2,000,000円は年税額を回数3で割った誤り。","point":"前期の確定消費税額による中間申告の回数と納付額を問う問題","basis":"消費税法第42条"},{"id":"ZE09","area":"税務","gyomu":"消費税申告業務","topic":"課税売上割合","type":"calc","q":"次の資料（金額は税抜）により課税売上割合を算定すると、どれになるか（小数点以下第2位を四捨五入）。<br><table><tr><td>商品の国内売上高</td><td>80,000,000円</td></tr><tr><td>輸出売上高（輸出免税）</td><td>10,000,000円</td></tr><tr><td>土地の譲渡対価</td><td>15,000,000円</td></tr><tr><td>社宅（住宅）の家賃収入</td><td>3,000,000円</td></tr><tr><td>上場株式の譲渡対価</td><td>20,000,000円</td></tr><tr><td>預金の受取利息</td><td>500,000円</td></tr><tr><td>受取配当金</td><td>1,000,000円</td></tr></table>","opts":["70.0%","73.1%","82.2%","95.2%"],"a":2,"expl":"分子（課税売上高）＝80,000,000円＋10,000,000円（輸出免税も含む）＝90,000,000円。分母＝90,000,000円＋土地15,000,000円＋家賃3,000,000円＋株式20,000,000円×5%＝1,000,000円＋利息500,000円＝109,500,000円。受取配当金は不課税で含めない。90,000,000÷109,500,000＝82.19…%→82.2%（c）。70.0%は株式の譲渡対価を全額分母に入れた誤り、73.1%は輸出売上を分子から外した誤り、95.2%は土地の譲渡を分母から外した誤り。","point":"課税売上割合の分母・分子に入れる取引（輸出免税・有価証券の5%・土地・不課税）を問う問題","basis":"消費税法第30条第6項、消費税法施行令第48条"},{"id":"ZE10","area":"税務","gyomu":"消費税申告業務","topic":"個別対応方式","type":"calc","q":"課税売上割合が75%の課税期間において、課税仕入れ等の税額は次のとおりである。個別対応方式により控除対象仕入税額を算定すると、どれになるか。<br><table><tr><td>課税売上げにのみ要するもの</td><td>4,000,000円</td></tr><tr><td>非課税売上げにのみ要するもの</td><td>1,000,000円</td></tr><tr><td>課税売上げと非課税売上げに共通して要するもの</td><td>2,000,000円</td></tr></table>","opts":["4,000,000円","5,250,000円","5,500,000円","6,000,000円"],"a":2,"expl":"個別対応方式＝課税売上げにのみ要するもの4,000,000円＋共通分2,000,000円×75%＝5,500,000円（c）。非課税売上げにのみ要するものは控除できない。5,250,000円は一括比例配分方式（7,000,000円×75%）、4,000,000円は共通分を控除しなかった額、6,000,000円は共通分を全額控除した額。","point":"個別対応方式と一括比例配分方式の計算の違いを問う問題","basis":"消費税法第30条第2項"},{"id":"ZE11","area":"税務","gyomu":"消費税申告業務","topic":"簡易課税制度","type":"know","q":"消費税の簡易課税制度に関する記述として、最も適切なものはどれか。","opts":["基準期間の課税売上高5,000万円以下の課税期間に、前期末までに出した選択届出書により適用できる","当課税期間の課税売上高が5,000万円以下であれば、届出をしなくても申告時に選んで適用できる","基準期間の課税売上高が1億円以下であれば、前期末までに選択届出書を出して適用できる","適用を受ける課税期間でも、仕入税額控除を受けるには仕入れに係るインボイスの保存が必要"],"a":0,"expl":"簡易課税制度は、基準期間の課税売上高が5,000万円以下の課税期間について、適用を受けようとする課税期間の初日の前日までに「消費税簡易課税制度選択届出書」を提出した場合に適用される（a）。判定は当期ではなく基準期間で、事前の届出が必要（b）。基準は1億円ではなく5,000万円（c）。仕入控除税額は売上げの税額にみなし仕入率を掛けて計算するため、仕入れのインボイスの保存は要件にならない（d）。","point":"簡易課税制度の適用要件（基準期間の課税売上高と事前の届出）を問う問題","basis":"消費税法第37条"},{"id":"ZE12","area":"税務","gyomu":"消費税申告業務","topic":"課税事業者の判定（基準期間・特定期間）","type":"know","q":"3月決算の法人（設立10年目、資本金500万円。インボイスの登録・課税事業者の選択はしていない）の当期（2026年4月〜2027年3月）の納税義務の判定として、最も適切なものはどれか。なお、高額特定資産の取得など、免除を妨げるほかの特例には当たらない。<br><table><tr><td>2024年4月〜2025年3月の課税売上高</td><td>9,000,000円</td></tr><tr><td>2025年4月〜9月の課税売上高</td><td>12,000,000円</td></tr><tr><td>2025年4月〜9月の給与等支払額</td><td>8,000,000円</td></tr></table>","opts":["基準期間の課税売上高が1,000万円以下なので、特定期間を見るまでもなく免除される","特定期間の課税売上高が1,000万円を超えるので、給与等支払額にかかわらず課税事業者となる","特定期間は給与等支払額で判定でき、それが1,000万円以下なので、納税義務は免除される","前事業年度（2025年4月〜2026年3月）の課税売上高で判定する"],"a":2,"expl":"基準期間（前々事業年度＝2024年4月〜2025年3月）の課税売上高は1,000万円以下だが、特定期間（前事業年度開始の日以後6か月＝2025年4月〜9月）でも判定する（aは誤り）。特定期間の1,000万円の判定は課税売上高に代えて給与等支払額で行うことができ、どちらで判定するかは任意。給与等支払額8,000,000円は1,000万円以下なので、免除を選べる（c。bは誤り）。前事業年度全体で判定する規定はない（d）。","point":"基準期間と特定期間による納税義務の判定（給与等支払額による判定の選択）を問う問題","basis":"消費税法第9条、第9条の2"},{"id":"ZE13","area":"税務","gyomu":"消費税申告業務","topic":"非課税取引","type":"know","q":"消費税の非課税取引に該当しないものはどれか。","opts":["居住用として契約した賃貸マンションの貸付け（契約期間2年）","更地の土地の譲渡","預金の利子","アスファルト舗装と区画をして行う月極駐車場の貸付け"],"a":3,"expl":"駐車場などの施設の利用に伴って土地が使われる場合は、土地の貸付けではなく施設の貸付けとして課税取引になる（d）。住宅の貸付け（貸付期間1か月以上）（a）、土地の譲渡（b）、預金の利子（c）はいずれも非課税取引。","point":"非課税取引（住宅の貸付け・土地の譲渡・利子）と課税取引の区別を問う問題","basis":"消費税法第6条、別表第二"},{"id":"ZE14","area":"税務","gyomu":"消費税インボイス制度","topic":"適格簡易請求書の記載事項","type":"know","q":"小売業・飲食店業などが交付できる適格簡易請求書で、適格請求書と比べて記載を省略できる事項として、最も適切なものはどれか。","opts":["適格請求書発行事業者の登録番号","書類の交付を受ける事業者の氏名又は名称","取引年月日","取引内容（軽減税率の対象品目である旨を含む）"],"a":1,"expl":"適格簡易請求書は、書類の交付を受ける事業者の氏名又は名称の記載が不要（b）で、適用税率と消費税額等はいずれか一方の記載でよい。登録番号（a）、取引年月日（c）、取引内容（d）は省略できない。","point":"適格請求書と適格簡易請求書の記載事項の違いを問う問題","basis":"消費税法第57条の4第1項・第2項"},{"id":"ZE15","area":"税務","gyomu":"消費税インボイス制度","topic":"少額特例","type":"know","q":"2026年4月1日時点の少額特例（税込1万円未満の課税仕入れは、インボイスがなくても帳簿の保存のみで仕入税額控除を認める措置）に関する記述として、最も適切なものはどれか。","opts":["基準期間の課税売上高1億円以下等の事業者が対象で、2029年9月30日までの課税仕入れに適用される","税込1万円未満かどうかは、1回の取引の合計額ではなく、商品1つごとの金額で判定する","適用を受けるには、事前に所轄税務署長へ届出書を提出しておく必要がある","基準期間の課税売上高5,000万円以下の事業者が対象で、2023年10月以後は期限の定めなく適用される"],"a":0,"expl":"少額特例は、基準期間の課税売上高が1億円以下（又は特定期間の課税売上高が5,000万円以下）の事業者が、2023年10月1日から2029年9月30日までに行う税込1万円未満の課税仕入れについて、一定の事項を記載した帳簿の保存のみで仕入税額控除を認めるもの（a）。判定は1回の取引の税込金額で行う（b）。事前の届出は要らない（c）。基準は1億円で、期限がある（d）。","point":"少額特例の対象者・金額基準・適用期間を問う問題","basis":"平成28年改正法附則第53条の2"},{"id":"ZE16","area":"税務","gyomu":"消費税インボイス制度","topic":"免税事業者からの仕入れの経過措置","type":"calc","q":"一般課税の事業者（課税売上割合95%以上、課税売上高5億円以下）が、2026年5月に免税事業者から税込1,100,000円（標準税率）の役務の提供を受けた。経過措置の要件（帳簿への記載等）は満たしている。仕入税額控除の対象となる消費税額等（地方消費税を含む）を算定すると、どれになるか。","opts":["70,000円","80,000円","88,000円","100,000円"],"a":1,"expl":"2026年9月30日までの免税事業者等からの課税仕入れは、仕入税額相当額の80%を控除できる。1,100,000円×10/110＝100,000円、×80%＝80,000円（b）。70,000円は2026年10月1日以後に適用される70%で計算した額、88,000円は税込金額に10%を掛けた誤り、100,000円は経過措置の割合を掛けていない額。","point":"免税事業者からの課税仕入れに係る経過措置（80%控除）の期間と計算を問う問題","basis":"平成28年改正法附則第52条"},{"id":"ZE17","area":"税務","gyomu":"消費税インボイス制度","topic":"2割特例の適用期間","type":"know","q":"3月決算の法人が2023年10月1日にインボイスの登録を受けて免税事業者から課税事業者となった。登録がなければ毎期、納税義務が免除される規模（基準期間・特定期間とも1,000万円以下）で、課税期間の短縮はしていない。この法人が2割特例を適用できる最後の課税期間として、最も適切なものはどれか。","opts":["2024年3月期（2023年10月以後の分）","2025年3月期","2026年3月期","2027年3月期"],"a":3,"expl":"2割特例は、2023年10月1日から2026年9月30日までの日の属する各課税期間に適用できる。2026年9月30日を含む2027年3月期（2026年4月〜2027年3月）が最後の課税期間となる（d）。a〜cはいずれも適用対象だが最後ではない。なお、2027年以後の3割特例は個人事業者だけが対象で、法人は対象外。","point":"2割特例の適用期間（日の属する課税期間）を問う問題","basis":"平成28年改正法附則第51条の2"},{"id":"ZE18","area":"税務","gyomu":"消費税インボイス制度","topic":"返還インボイス","type":"know","q":"インボイス発行事業者が売掛金の入金を受けた際、売手負担の振込手数料相当額770円（税込）を売上値引きとして処理した。返還インボイスの交付について、最も適切なものはどれか。","opts":["値引きの額にかかわらず、返還インボイスを交付しなければならない","税込1万円未満の売上げに係る対価の返還等なので、交付義務は免除される","基準期間の課税売上高が1億円以下の事業者に限り、交付義務は免除される","2029年9月30日までに行う値引きに限り、交付義務は免除される"],"a":1,"expl":"売上げに係る対価の返還等の税込金額が1万円未満であれば、返還インボイスの交付義務は免除される（b）。この措置には適用対象者の制限も適用期限もない（c・dは誤り）。aは免除の規定を見落としている。c・dは買手側の少額特例の要件と混同している。","point":"少額の返還インボイスの交付義務免除（対象者・期限の制限がないこと）を問う問題","basis":"消費税法第57条の4第3項、消費税法施行令第70条の9第3項第2号"},{"id":"ZE19","area":"税務","gyomu":"法人税等申告業務","topic":"確定申告期限の延長と利子税","type":"know","q":"3月決算の法人（会計監査人は置いていない）は、定款で定時株主総会を毎年6月に招集すると定め、法人税の申告期限の延長の特例を受けている。法人税の確定申告と納付について、最も適切なものはどれか。","opts":["申告期限は6月30日になるが、延長期間には利子税がかかる","申告期限・納付期限とも6月30日まで延長され、利子税はかからない","申告期限は5月31日のままで、納付期限だけが6月30日まで延長される","会計監査人を置いていなくても、申告期限は7月31日まで延長される"],"a":0,"expl":"法人税の確定申告期限は事業年度終了の日の翌日から2か月以内（5月31日）。定款の定めで総会が2か月以内に招集されない常況にあるときは、申請により1か月延長され6月30日となる。ただし延長期間には利子税がかかるため、実務では5月31日までに見込納付をすることが多い（a）。利子税はかかる（b）。延長されるのは申告期限（c）。会計監査人を置いていない法人の延長は1か月（d）。","point":"法人税の確定申告期限と延長の特例（利子税）を問う問題","basis":"法人税法第74条、第75条の2"},{"id":"ZE20","area":"税務","gyomu":"法人税等申告業務","topic":"交際費等の損金不算入額","type":"calc","q":"期末資本金3,000万円の法人（大法人の100%子法人等ではない。税抜経理）の当期（2025年4月〜2026年3月）の支出は次のとおり。有利な方法を選んだ場合の交際費等の損金不算入額を算定すると、どれになるか。<br><table><tr><td>得意先との接待飲食費（1人当たり1万円超）</td><td>6,000,000円</td></tr><tr><td>得意先とのゴルフ・贈答</td><td>5,000,000円</td></tr><tr><td>得意先との飲食費（1人当たり8,000円、所定の書類を保存）</td><td>400,000円</td></tr></table>","opts":["3,000,000円","3,400,000円","5,500,000円","8,000,000円"],"a":0,"expl":"1人当たり1万円以下の飲食費（書類保存あり）は交際費等から除く。交際費等＝6,000,000円＋5,000,000円＝11,000,000円。定額控除限度額（800万円）を使うと11,000,000円−8,000,000円＝3,000,000円。接待飲食費の50%損金算入を使うと11,000,000円−6,000,000円×50%＝8,000,000円。有利なのは3,000,000円（a）。3,400,000円は400,000円を交際費等に含めた誤り、5,500,000円は全体の50%とした誤り、8,000,000円は50%損金算入を選んだ額。","point":"中小法人の交際費等の損金不算入額（定額控除と接待飲食費50%の選択、1人1万円以下の飲食費）を問う問題","basis":"租税特別措置法第61条の4、租税特別措置法施行令第37条の5"},{"id":"ZE21","area":"税務","gyomu":"法人税等申告業務","topic":"役員給与（定期同額給与）","type":"know","q":"3月決算の法人が役員に毎月支給する給与（不相当に高額な部分はない）について、法人税法上の取扱いとして最も適切なものはどれか。","opts":["業績好調のため10月に取締役会決議で月額を増額した場合、増額後の給与も全額損金算入される","事前確定届出給与として届け出た額より多く支給した場合でも、届出額までの部分は損金算入される","6月の定時総会で月額を改定し、改定前・改定後それぞれ毎月同額なら、定期同額給与に当たる","一時的な資金繰りの都合で月額を減額した場合は、業績悪化改定事由による改定に当たる"],"a":2,"expl":"事業年度開始の日から3か月を経過する日（3月決算なら6月30日）までに行う改定で、改定前と改定後の各支給時期の支給額がそれぞれ同額であれば定期同額給与に当たる（c）。期中の業績好調による増額は臨時改定事由に当たらず、増額部分は損金不算入（a）。事前確定届出給与で届出と異なる額を支給すると、原則として全額が損金不算入（b）。一時的な資金繰りの都合は業績悪化改定事由に含まれない（d）。","point":"定期同額給与の改定時期と業績悪化改定事由の考え方を問う問題","basis":"法人税法第34条、法人税法施行令第69条"},{"id":"ZE22","area":"税務","gyomu":"法人税等申告業務","topic":"減価償却の償却限度額","type":"calc","q":"3月決算の法人が2025年10月1日に器具備品3,000,000円を取得し、同日から事業に使用した（耐用年数5年、定額法、償却率0.200）。当期（2026年3月期）に会計上450,000円を減価償却費に計上した場合の償却超過額を算定すると、どれになるか。","opts":["0円","100,000円","150,000円","300,000円"],"a":2,"expl":"期中に事業に使用した資産の償却限度額は月割で計算する。償却限度額＝3,000,000円×0.200×6/12＝300,000円（10月〜3月の6か月）。償却超過額＝450,000円−300,000円＝150,000円（c）。超過額は別表四で加算・留保し、翌期以後に認容される。0円は12か月分（600,000円）で計算した誤り、100,000円は7か月分（350,000円）で計算した誤り、300,000円は償却限度額そのもの。","point":"期中取得資産の償却限度額（月割）と償却超過額の計算を問う問題","basis":"法人税法第31条、法人税法施行令第59条、減価償却資産の耐用年数等に関する省令 別表第八"},{"id":"ZE23","area":"税務","gyomu":"法人税等申告業務","topic":"欠損金の繰越控除","type":"calc","q":"中小法人（資本金1,000万円、大法人の100%子法人等ではない。毎期青色申告、3月決算）の当期（2026年3月期）の欠損金控除前の所得金額は6,000,000円。次の欠損金はこれまで一切使っていない。翌期に繰り越す欠損金額を算定すると、どれになるか。<br><table><tr><td>2016年3月期（2015年4月開始）</td><td>2,000,000円</td></tr><tr><td>2021年3月期</td><td>5,000,000円</td></tr><tr><td>2023年3月期</td><td>3,000,000円</td></tr></table>","opts":["2,000,000円","4,000,000円","5,000,000円","7,000,000円"],"a":0,"expl":"2018年4月1日前に開始した事業年度の欠損金の繰越期間は9年。2015年4月開始の事業年度の欠損金は、当期（2025年4月開始）の開始の日前9年以内に開始したものではないので期限切れ。使えるのは5,000,000円＋3,000,000円＝8,000,000円。中小法人は所得の全額まで控除でき、古いものから6,000,000円を控除。翌期繰越＝8,000,000円−6,000,000円＝2,000,000円（a）。4,000,000円は期限切れ分を含めた誤り、5,000,000円は控除限度を所得の50%とした誤り、7,000,000円は両方の誤りを重ねた額。","point":"欠損金の繰越期間（9年・10年）と中小法人の控除限度を問う問題","basis":"法人税法第57条"},{"id":"ZE24","area":"税務","gyomu":"法人税等申告業務","topic":"別表四と別表五(一)","type":"know","q":"法人税申告書の別表四と別表五(一)に関する記述として、最も適切なものはどれか。","opts":["別表五(一)は、当期利益に加算・減算をして所得金額を計算する明細書である","交際費等の損金不算入額は、別表四で「留保」として加算する","別表四の減算項目は、すべて「社外流出」として処理する","別表四で「留保」とした金額は、別表五(一)の利益積立金額に引き継がれる"],"a":3,"expl":"別表四は所得金額の計算明細書で、加算・減算を「留保」と「社外流出」に分ける。留保とした金額は税務上の純資産（利益積立金額）を増減させるため、別表五(一)に引き継がれる（d）。所得計算をするのは別表四（a）。交際費等の損金不算入額は会社の外に出た金額で「社外流出」（b）。減価償却超過額の認容など留保の減算もある（c）。","point":"別表四（所得計算）と別表五(一)（利益積立金額）のつながりを問う問題","basis":"法人税法施行規則 別表四・別表五(一)、法人税法第2条第18号"},{"id":"ZE25","area":"税務","gyomu":"グループ通算制度","topic":"適用対象の範囲","type":"know","q":"グループ通算制度の適用対象に関する記述として、最も適切なものはどれか。","opts":["親法人が発行済株式の50%超を持つ内国法人であれば、通算子法人に含めることができる","親法人による完全支配関係がある内国法人は、原則として全部が対象で、一部だけは選べない","親法人との間に完全支配関係がある外国法人も、内国法人と同じく通算子法人に含まれる","通算グループの所得を合算し、通算親法人が1通の申告書でまとめて申告・納付する"],"a":1,"expl":"通算制度の対象は、内国法人である親法人と、その親法人による完全支配関係（100%）がある内国法人の子法人で、子法人のすべてが承認を受ける必要がある（b）。50%超の支配関係では対象にならない（a）。外国法人は対象外（c）。各通算法人が個別に申告・納付する（d）。","point":"グループ通算制度の適用範囲（完全支配関係・全子法人・内国法人）を問う問題","basis":"法人税法第64条の9"},{"id":"ZE26","area":"税務","gyomu":"グループ通算制度","topic":"通算承認の申請","type":"know","q":"グループ通算制度の適用を受けるには、親法人と子法人のすべての連名で、原則として最初の事業年度開始の日の（　A　）前の日までに、承認申請書を（　B　）に提出する。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：3か月　B：通算親法人の納税地の所轄税務署長を経由して国税庁長官","A：3か月　B：各法人の納税地の所轄税務署長","A：6か月　B：通算親法人の納税地の所轄税務署長を経由して国税庁長官","A：1か月　B：各法人の納税地の所轄税務署長"],"a":0,"expl":"承認申請書は、原則として親法人の最初の通算事業年度開始の日の3か月前の日までに、親法人と子法人の全部の連名で、通算親法人の納税地の所轄税務署長を経由して国税庁長官に提出する（a）。各法人がそれぞれの税務署長に出すのではない（b・d）。期限は6か月前（c）・1か月前（d）ではない。なお、適用後の申告は各通算法人がそれぞれ行う（個別申告方式）。","point":"グループ通算制度の承認申請の期限と提出先を問う問題","basis":"法人税法第64条の9"},{"id":"ZE27","area":"税務","gyomu":"法人税等申告業務","topic":"更正の請求の期限","type":"know","q":"申告した法人税額が過大であったことに後から気付いた場合、納税者は税務署長に（　A　）をすることができ、その期限は原則として法定申告期限から（　B　）以内である（欠損金額に係るものを除く）。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：修正申告　B：5年","A：修正申告　B：3年","A：更正の請求　B：1年","A：更正の請求　B：5年"],"a":3,"expl":"税額が過大だった場合は、税務署長に減額を求める更正の請求をする。期限は原則として法定申告期限から5年以内（d）。修正申告は税額が過少だった場合に納税者が自ら増額する手続（a・b）。1年は2011年度改正前の期限（c）。","point":"更正の請求と修正申告の違いと、更正の請求の期限を問う問題","basis":"国税通則法第23条第1項"},{"id":"ZE28","area":"税務","gyomu":"税務調査対応業務","topic":"加算税と延滞税","type":"know","q":"法人税の加算税・延滞税に関する記述として、最も適切なものはどれか。","opts":["延滞税は利息の性格を持つため、納付した事業年度の損金の額に算入することができる","調査通知前に、更正を予知せず自ら修正申告した場合、過少申告加算税は課されない","重加算税が課される場合は、同じ税額に対して過少申告加算税も併せて課される","不納付加算税は、法人税の確定申告書を期限までに出さなかった場合に課される"],"a":1,"expl":"調査通知前で、更正を予知してされたものでない修正申告には過少申告加算税は課されない（b）。延滞税・加算税などの附帯税は損金不算入（a。損金算入できるのは申告期限の延長に係る利子税）。重加算税は過少申告加算税などに代えて課される（c）。不納付加算税は源泉所得税などを法定納期限までに納付しなかった場合に課され、期限後申告には無申告加算税が課される（d）。","point":"加算税の種類と課される場面、附帯税の損金不算入を問う問題","basis":"国税通則法第65条〜第68条、法人税法第55条"},{"id":"ZE29","area":"税務","gyomu":"電子帳簿保存法対応業務","topic":"電子取引・スキャナ保存・優良な電子帳簿","type":"know","q":"2026年4月時点の電子帳簿保存法の取扱いに関する記述として、適切でないものはどれか。","opts":["要件を満たし事前に届け出た優良な電子帳簿に関連する過少申告には、過少申告加算税を5%軽減する措置がある","紙で受け取った領収書は、スキャナ保存の要件に従って保存すれば、読み取った後の紙を廃棄できる","メールで受け取ったPDFの請求書は、紙に印刷して保存すれば、電子データを削除してよい","基準期間の売上高が5,000万円以下の事業者は、電子取引データについて、ダウンロードの求めに応じられれば検索要件が不要となる"],"a":2,"expl":"2024年1月以後の電子取引は、電子データのまま保存しなければならず、印刷した紙だけを残してデータを削除することは認められない（cが不適切）。優良な電子帳簿の過少申告加算税5%軽減（a）、スキャナ保存後の紙の廃棄（b）、小規模事業者の検索要件の不要（d）はいずれも適切。","point":"電子取引データの保存義務と、スキャナ保存・優良な電子帳簿の取扱いを問う問題","basis":"電子帳簿保存法第4条第3項、第7条、第8条第4項、同法施行規則第4条"},{"id":"ZE30","area":"税務","gyomu":"電子帳簿保存法対応業務","topic":"電子取引データの猶予措置","type":"know","q":"電子取引データを保存要件に従って保存できなかったことについて、所轄税務署長が（　A　）があると認め、かつ、税務調査等の際にデータのダウンロードの求めと（　B　）の提示・提出の求めに応じられる場合は、要件に従わずにデータを保存しておくことができる。（　A　）（　B　）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：相当の理由　B：データを出力した書面","A：相当の理由　B：改ざん防止の事務処理規程","A：災害その他やむを得ない事情　B：データを出力した書面","A：事前承認を受けた事情　B：タイムスタンプの付与記録"],"a":0,"expl":"猶予措置は、要件どおりに保存できなかったことについて所轄税務署長が「相当の理由」があると認め、かつ、税務調査等の際にデータのダウンロードの求めと、データを出力した書面の提示・提出の求めに応じられる場合に、データを保存しておくだけでよいとするもの（a）。事前の届出・承認は不要で、人手不足やシステム整備が間に合わないことも相当の理由に当たる。事務処理規程（b）やタイムスタンプ（d）は原則の保存要件（改ざん防止措置）の内容。cは災害時の宥恕措置の用語。","point":"電子取引データ保存の猶予措置の要件を問う問題","basis":"電子帳簿保存法施行規則第4条第3項"},{"id":"SH01","area":"資金","gyomu":"現金出納管理","topic":"小口現金（定額資金前渡制度）","type":"know","q":"小口現金の定額資金前渡制度（インプレスト・システム）の説明として、最も適切なものはどれか。","opts":["必要と見込まれる額をその都度前渡しし、残高は月末にまとめて精算する方式","支払の実績にかかわらず、毎月同じ額を小口係に補給する方式","一定期間ごとに支払報告を受け、使った額と同額を補給して定額に戻す方式","小口係は記録を持たず、会計担当者が支払のつど仕訳を起こす方式"],"a":2,"expl":"定額資金前渡制度は、一定額を前渡しし、一定期間後に小口係の支払報告に基づいて使用額と同額を補給する方式。補給後の手許有高は常に定額に戻るため、手許有高と支払証憑の合計で定額を検証でき、不正・誤りを見つけやすい。aは不定額資金前渡法（随時補給）の説明。bは使用額と無関係に補給するので残高が定額にならない。dは小口係の小口現金出納帳での記録・報告を前提とする制度の趣旨に反する。","point":"定額資金前渡制度の仕組み（使用額と同額の補給で定額に戻す）を問う問題","basis":"小口現金の内部統制実務（経理・財務サービス・スキルスタンダード 現金出納管理）"},{"id":"SH02","area":"資金","gyomu":"現金出納管理","topic":"小口現金の補給と現金過不足","type":"calc","q":"定額資金前渡制度（定額100,000円）で、週末に次の報告を受けた。手許有高を実査したところ31,700円だった。不足額は原因が分からないため現金過不足として処理し、手許有高が定額に戻るよう補給する。補給額はどれか。<br><table><tr><td>交通費</td><td>23,400円</td></tr><tr><td>消耗品費</td><td>31,800円</td></tr><tr><td>通信費</td><td>12,600円</td></tr></table>","opts":["31,700円","67,300円","67,800円","68,300円"],"a":3,"expl":"補給額は「定額－実査した手許有高」で求める。100,000円－31,700円＝68,300円。支払報告の合計は23,400＋31,800＋12,600＝67,800円で、帳簿上の残高は32,200円のはずだが、実査は31,700円なので500円の不足（現金過不足）がある。不足分も補給しないと定額に戻らない。67,800円は支払合計だけを補給した場合、67,300円は不足額を差し引いた取り違え、31,700円は手許有高そのもの。","point":"インプレスト・システムの補給額が「定額－手許有高」になること（現金不足があるときも定額に戻す）を問う問題","basis":"小口現金の定額資金前渡制度（簿記・現金出納実務）"},{"id":"SH03","area":"資金","gyomu":"現金出納管理","topic":"現金の実査と職務の分離","type":"know","q":"現金の実査と職務の分離に関する記述として、適切でないものはどれか。","opts":["現金の実査は、出納担当者以外の者が、事前に知らせずに抜き打ちで行う","出納担当者が自ら現金を数えて帳簿との一致を記録し、上長への報告は差異が出たときだけにする","現金の出納と、出納帳の記帳・残高照合は、別の担当者に分ける","実査では金種表を作り、実査者と立会人が署名して保管する"],"a":1,"expl":"bは、出納担当者が自分の取り扱う現金を自分だけで検証し、一致の場合は上長に報告しない運用で、職務の分離と相互けん制が働かない。不正や誤りを隠せるため適切でない。aの抜き打ちの実査、cの出納と記帳・照合の分離、dの金種表と署名による証跡の保存は、いずれも現金管理の基本的な統制として適切。","point":"現金実査の実施者・証跡と、出納と記帳の職務分離を問う問題","basis":"内部統制の基本的要素（職務の分離・相互けん制）、財務報告に係る内部統制の評価及び監査の基準"},{"id":"SH04","area":"資金","gyomu":"現金出納管理","topic":"銀行勘定調整表","type":"calc","q":"決算日の当座預金の帳簿残高は2,300,000円、銀行の残高証明書は2,450,000円だった。差異の原因は次のとおり。貸借対照表に計上すべき当座預金の金額はどれか。<br>① 仕入先に渡した小切手180,000円が未取付<br>② 決算日の営業時間後に預け入れた120,000円が翌日入金の扱い<br>③ 買掛金の支払のため作成した小切手90,000円が金庫に保管されたまま","opts":["2,210,000円","2,300,000円","2,390,000円","2,480,000円"],"a":2,"expl":"銀行側：2,450,000＋120,000（時間外預入）－180,000（未取付小切手）＝2,390,000円。会社側：2,300,000＋90,000（未渡小切手は支払が済んでいないので当座預金を戻す）＝2,390,000円。両側が一致し、2,390,000円を計上する。①②は銀行側の調整で会社の仕訳は不要、③は会社側の修正仕訳（当座預金／買掛金）が必要。2,210,000円は未渡小切手を減算した誤り、2,300,000円は修正前の帳簿残高、2,480,000円は銀行側の調整後にさらに未渡小切手を加えた誤り。","point":"銀行勘定調整表で、未取付小切手・時間外預入れ（銀行側調整）と未渡小切手（会社側修正）を区別できるかを問う問題","basis":"銀行勘定調整表の作成実務（簿記・預金管理）"},{"id":"SH05","area":"資金","gyomu":"現金出納管理","topic":"銀行預金の残高確認手続き","type":"know","q":"決算時の銀行預金の残高確認手続きとして、最も適切なものはどれか。","opts":["残高ゼロの口座も含めて全金融機関に残高証明書を依頼し、記帳担当者以外の者が帳簿と照合する","通帳やネットバンキングの残高が帳簿と一致していれば、決算時も残高証明書は取り寄せなくてよい","残高証明書には預金残高しか記載できないため、借入金や割引手形の残高は確認できない","残高証明書と帳簿に差異があれば、差異額を雑損失または雑収入として帳簿を残高証明書に合わせる"],"a":0,"expl":"残高証明書は、口座の網羅性（簿外口座・休眠口座の把握）と実在性を外部証拠で確かめるもので、残高ゼロの口座も含めて全金融機関に依頼し、記帳担当者から独立した者が照合するのが適切。bは外部の独立した証明を省いており、網羅性を確かめられない。cは誤りで、依頼すれば借入金・割引手形・保証などの残高も証明を受けられる。dは差異の原因を調べずに損益で埋めるもので不適切。差異は銀行勘定調整表で原因を特定する。","point":"残高証明書による預金残高確認の範囲（全口座）と、照合者の独立性を問う問題","basis":"預金残高の確認実務、監査基準報告書505（確認）"},{"id":"SH06","area":"資金","gyomu":"手形管理","topic":"電子記録債権","type":"know","q":"電子記録債権（でんさい）に関する記述として、最も適切なものはどれか。","opts":["譲渡は、紙の手形と同じく裏書によって行う","紙の手形と同じく、印紙税の課税文書になる","支払期日には、債権者が取立ての手続きをしなければ入金されない","債権の一部を分割して、譲渡や割引に使うことができる"],"a":3,"expl":"電子記録債権は、電子債権記録機関の記録原簿への記録で発生・譲渡する債権で、必要な金額だけ分割して譲渡・割引できる。aは誤りで、譲渡は「譲渡記録」による。bは誤りで、電子データであり印紙税はかからない。cは誤りで、支払期日に債務者の口座から債権者の口座へ自動的に払い込まれる（取立て手続は不要）。","point":"電子記録債権の特徴（分割可能・譲渡記録・印紙不要・期日の自動決済）を問う問題","basis":"電子記録債権法、印紙税法"},{"id":"SH07","area":"資金","gyomu":"手形管理","topic":"手形の割引・裏書と不渡り","type":"know","q":"受取手形の割引・裏書と不渡りに関する記述として、最も適切なものはどれか。","opts":["割り引いた手形は銀行へ売却済みなので満期日まで義務を負わず、手形の管理台帳からも直ちに外してよい","割引手形が不渡りで買い戻したときは、満期日以後の利息等も含めて不渡手形とし、振出人に請求する","振出人が1回目の不渡りを出した時点で、その振出人は直ちに銀行取引停止処分となる","裏書譲渡した手形が不渡りになっても、裏書人が所持人から支払を求められることはない"],"a":1,"expl":"割引・裏書をした者は、手形が満期に決済されるまで遡求義務（保証債務）を負う。不渡りで買戻しをしたときは、満期日以後の法定利息や諸費用を含めた支払額を不渡手形として振出人に請求する。aは遡求義務を無視しており誤り（割引手形の残高は管理台帳で満期まで追い、注記の対象にもなる）。cは誤りで、取引停止処分は6か月以内に2回目の不渡りを出したとき。dは誤りで、裏書人も遡求義務を負う。","point":"割引・裏書後の遡求義務と、不渡り時の処理（不渡手形・取引停止処分の条件）を問う問題","basis":"手形法（遡求）、電子交換所規則（取引停止処分）、金融商品会計に関する実務指針"},{"id":"SH08","area":"資金","gyomu":"手形管理","topic":"約束手形の利用廃止の動向","type":"know","q":"紙の約束手形・小切手の利用廃止をめぐる動向として、2026年4月1日時点で最も適切なものはどれか。","opts":["全国銀行協会は、電子交換所での手形・小切手の交換を2027年度初から廃止する方針を公表している","手形法の改正により、2026年4月1日以後に振り出された約束手形は無効とされた","中小受託取引適正化法（取適法）の対象取引でも、支払サイトが60日以内なら代金を約束手形で支払える","紙の手形の廃止にあわせて、電子記録債権も利用を廃止する方針が示されている"],"a":0,"expl":"政府は2026年までの約束手形の利用廃止を目標とし、全国銀行協会は2025年3月に、電子交換所での手形・小切手の交換を2027年度初から廃止する方針を公表した。bは誤りで、手形法の改正で手形が無効になったわけではない（廃止は交換・取扱いの面の方針）。cは誤りで、2026年1月1日施行の取適法は、対象取引の代金の手形払をサイトにかかわらず禁止した。dは誤りで、電子記録債権やインターネットバンキングの振込は移行先として推奨されている（ただし取適法では、期日までに満額の現金化が難しいものは使えない）。","point":"紙の手形・小切手の廃止に向けた方針（電子交換所での交換廃止、取適法の手形払禁止）を問う問題","basis":"全国銀行協会「手形・小切手の電子化に関する中間的な評価を踏まえた抜本的な取組み等について」（2025年3月）、製造委託等に係る中小受託事業者に対する代金の支払の遅延等の防止に関する法律（取適法・2026年1月1日施行）"},{"id":"SH09","area":"資金","gyomu":"有価証券管理","topic":"保有目的区分と期末評価","type":"know","q":"売買目的有価証券は時価で評価し、評価差額は（　A　）として処理する。子会社株式・関連会社株式は（　B　）をもって貸借対照表価額とする。（A）（B）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：純資産の部　B：時価","A：当期の損益　B：時価","A：当期の損益　B：取得原価","A：純資産の部　B：取得原価"],"a":2,"expl":"売買目的有価証券は時価評価し、評価差額は当期の損益とする。子会社株式・関連会社株式は取得原価で評価する（著しい下落時の減損を除く）。評価差額を純資産の部に計上するのはその他有価証券。子会社・関連会社株式は事業投資であり、時価の変動を財務活動の成果としないため時価評価しない。","point":"保有目的区分ごとの貸借対照表価額と評価差額の処理を問う問題","basis":"金融商品に関する会計基準（15項・17項・18項）"},{"id":"SH10","area":"資金","gyomu":"有価証券管理","topic":"有価証券の期末評価と損益","type":"calc","q":"期末に保有する有価証券は次のとおり。その他有価証券は全部純資産直入法による。当期の損益計算書に計上される有価証券の評価損益はどれか（減損の対象となるものはない）。<br><table><tr><td>銘柄</td><td>保有目的</td><td>取得原価</td><td>期末時価</td></tr><tr><td>A社株式</td><td>売買目的</td><td>500,000円</td><td>560,000円</td></tr><tr><td>B社株式</td><td>その他</td><td>800,000円</td><td>720,000円</td></tr><tr><td>C社社債</td><td>満期保有目的（額面で取得）</td><td>1,000,000円</td><td>980,000円</td></tr></table>","opts":["評価益60,000円","評価損20,000円","評価損40,000円","評価損80,000円"],"a":0,"expl":"損益に計上するのは売買目的有価証券の評価差額だけ。A社株式 560,000－500,000＝60,000円の評価益。B社株式の差額－80,000円は全部純資産直入法なのでその他有価証券評価差額金（純資産）に計上し、損益には入れない。C社社債は満期保有目的なので時価評価しない（額面取得なので償却原価法の調整もない）。評価損20,000円はA＋B、評価損40,000円はA＋B＋C、評価損80,000円はBだけを損益にした誤り。","point":"保有目的区分ごとに、評価差額が損益・純資産のどちらに行くか（または評価しないか）を区別できるかを問う問題","basis":"金融商品に関する会計基準（15項・16項・18項）"},{"id":"SH11","area":"資金","gyomu":"有価証券管理","topic":"有価証券の減損（強制評価減）","type":"know","q":"その他有価証券に区分した市場価格のある株式の期末時価が、取得原価に比べて50％以上下落した。この場合の処理として、最も適切なものはどれか。","opts":["評価差額は純資産の部に計上するので、下落率にかかわらず損益には影響させない","取得原価のまま据え置き、実際に売却したときに、差額を有価証券売却損として処理する","下落額を繰延資産に計上し、翌期以降5年で償却する","回復の見込みがあると認められる場合を除き、時価で評価し、差額を当期の損失とする"],"a":3,"expl":"市場価格のある有価証券（売買目的を除く）の時価が著しく下落したときは、回復する見込みがあると認められる場合を除き、時価をもって貸借対照表価額とし、評価差額を当期の損失として処理する（減損）。実務上、50％程度以上の下落は「著しい下落」に当たる。減損後の時価は翌期首の取得原価となり、洗替えはしない。aは減損を無視しており誤り、bは時価評価の対象であることを無視しており誤り、cのような繰延処理は認められていない。","point":"時価の著しい下落時の減損処理（回復可能性の判断と当期損失処理）を問う問題","basis":"金融商品に関する会計基準（20項）、金融商品会計に関する実務指針（91項）"},{"id":"SH12","area":"資金","gyomu":"有価証券管理","topic":"投資指標（PBR）","type":"calc","q":"次の事例の場合、株価純資産倍率（PBR）を算定すると、どれになるか。<br><table><tr><td>株価</td><td>1,800円</td></tr><tr><td>1株当たり当期純利益</td><td>90円</td></tr><tr><td>1株当たり純資産</td><td>1,200円</td></tr><tr><td>1株当たり配当金</td><td>36円</td></tr></table>","opts":["0.67倍","1.5倍","13.3倍","20倍"],"a":1,"expl":"PBR＝株価÷1株当たり純資産＝1,800÷1,200＝1.5倍。0.67倍は分子と分母を逆にした値（1,200÷1,800）。20倍は株価÷1株当たり当期純利益でPER。13.3倍は1株当たり純資産÷1株当たり当期純利益で、意味のない組み合わせ。なお配当利回りは36÷1,800＝2.0％。","point":"PBRの算式（株価÷1株当たり純資産）と、PERなど他の指標との区別を問う問題","basis":"投資指標の一般的な定義（株価純資産倍率）"},{"id":"SH13","area":"資金","gyomu":"債務保証管理","topic":"債務保証の手続き","type":"know","q":"取締役会設置会社が債務保証を行う際の手続きとして、最も適切なものはどれか。","opts":["保証は現金の支出を伴わないため、稟議や取締役会の決議は要らない","保証契約書の原本は金融機関が保管するので、自社では写しを保管しなくてよい","多額の保証は取締役会で決議し、保証先・金額・期間を管理台帳に登録して定期的に残高を確かめる","取締役個人の借入を会社が保証する場合は、会社と取締役の直接の取引ではないため、取締役会の承認は要らない"],"a":2,"expl":"債務保証は将来の支払義務を負う行為で、多額のものは会社法の「多額の借財」に当たるとして取締役会の決議を経る。実行後は管理台帳で保証先・金額・期間を管理し、主たる債務者の残高・財政状態を定期的に確かめて注記や引当の判断に使う。aは保証のリスクを無視しており誤り。bは誤りで、契約内容を確かめられるよう写しを保管する。dは誤りで、会社が取締役の債務を保証するのは利益相反取引（間接取引）にあたり、取締役会の承認が必要。","point":"債務保証の社内手続（取締役会決議・管理台帳）と、取締役の債務保証が利益相反取引になることを問う問題","basis":"会社法（362条4項2号・356条1項3号・365条）"},{"id":"SH14","area":"資金","gyomu":"債務保証管理","topic":"保証債務の注記と引当金","type":"know","q":"債務保証は、通常は貸借対照表に負債として計上せず、（　A　）として注記する。ただし、保証の履行による損失の発生の可能性が高く、金額を合理的に見積もれる場合は（　B　）を計上する。（A）（B）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：偶発債務　B：債務保証損失引当金","A：偶発債務　B：貸倒引当金","A：後発事象　B：債務保証損失引当金","A：後発事象　B：未払金"],"a":0,"expl":"債務保証は偶発債務として貸借対照表に注記する。主たる債務者の財政状態が悪化し、保証の履行による損失の発生の可能性が高く、金額を合理的に見積もれる場合は、債務保証損失引当金を計上する。後発事象は決算日後に発生した事象で、保証債務の注記とは別のもの。貸倒引当金は自社が持つ金銭債権の回収不能見込みに対するもので、保証による損失には使わない。未払金は確定した債務。","point":"保証債務の偶発債務注記と、債務保証損失引当金の計上要件を問う問題","basis":"企業会計原則注解18（引当金）、財務諸表等規則58条（偶発債務の注記）、監査・保証実務委員会実務指針第61号"},{"id":"SH15","area":"資金","gyomu":"貸付金管理","topic":"貸付金の利息の日割計算","type":"calc","q":"取引先に3,000,000円を年利2.4％で貸し付けた。貸付日は2026年4月15日、返済日は2026年7月14日で、元利を一括で受け取る。利息は貸付日の翌日から返済日まで（片端入れ）、1年365日の日割り、円未満切捨てで計算する。受け取る利息はどれか。","opts":["17,556円","17,753円","17,950円","18,000円"],"a":1,"expl":"日数（片端入れ）：4月16日〜30日の15日＋5月31日＋6月30日＋7月1日〜14日の14日＝90日。利息＝3,000,000×2.4％×90÷365＝17,753.42…→17,753円。17,950円は両端入れの91日で計算した誤り、17,556円は89日と数え違えた誤り、18,000円は3か月の月割（3,000,000×2.4％×3÷12）で計算した誤り。","point":"貸付金利息の日割計算（片端入れの日数の数え方）を問う問題","basis":"金銭消費貸借契約の利息計算実務"},{"id":"SH16","area":"資金","gyomu":"貸付金管理","topic":"役員・子会社への貸付","type":"know","q":"役員や子会社への貸付金に関する記述として、最も適切なものはどれか。","opts":["役員への貸付は社内の取引なので、金銭消費貸借契約書や返済計画を作る必要はなく、口頭の合意でよい","子会社への貸付金は連結財務諸表で消去されるため、親会社の個別財務諸表にも計上しない","役員に無利息で貸し付けても、会社が利息を受け取らないだけなので、税務上の問題は生じない","取締役への貸付は利益相反取引にあたり、取締役会設置会社では取締役会の承認と事後の報告が要る"],"a":3,"expl":"会社が取締役に金銭を貸し付けるのは利益相反取引（直接取引）で、取締役会設置会社では取締役会の承認を受け、取引後に遅滞なく重要な事実を取締役会に報告する。aは誤りで、契約書・返済計画を作り、返済状況を管理する。bは誤りで、連結での消去は連結手続上のもので、個別財務諸表には貸付金として計上する。cは誤りで、無利息・低利の貸付は通常の利率との差額が役員への給与（経済的利益）とされることがある。","point":"役員貸付の会社法上の手続（利益相反取引）と、子会社貸付の個別・連結の扱い、税務上の注意点を問う問題","basis":"会社法（356条1項2号・365条）、法人税法（役員給与・経済的利益）、所得税基本通達36-49"},{"id":"SH17","area":"資金","gyomu":"借入金管理","topic":"金融機関からの資金調達手続き","type":"know","q":"取締役会設置会社である当社が、金融機関から設備資金を証書借入で調達する際の手続きとして、最も適切なものはどれか。","opts":["借入の申込みと契約を先に済ませ、社内の稟議・取締役会の決議は、実行後に追認の形で行えばよい","金融機関へは直近の決算書を出せば足り、資金繰り表や資金使途を示す資料は求められない","期間1年以内の短期借入であれば、多額であっても取締役会の決議は要らない","社内の稟議を経て、多額の借財にあたる場合は取締役会の決議も得たうえで、決算書・資金繰り表・資金使途の資料を金融機関に出す"],"a":3,"expl":"借入は、資金使途・金額・返済計画を社内の稟議で承認し、多額の借財にあたる場合は取締役会で決議してから申し込む（会社法第362条第4項第2号）。金融機関には決算書（通常2〜3期分）、直近の試算表、資金繰り表、見積書など資金使途の資料を出し、審査後に金銭消費貸借契約書を取り交わす。aは事後承認では統制が効かない。bは返済能力と資金使途の確認のため、資金繰り表や使途の資料が求められる。cは多額の借財かどうかは金額・会社の規模などで判断し、借入期間の長短で決議が要らなくなるわけではない。","point":"借入の社内手続（稟議・取締役会決議）と、金融機関に出す書類を問う問題","basis":"会社法第362条第4項第2号"},{"id":"SH18","area":"資金","gyomu":"借入金管理","topic":"借入の種類（コミットメントライン）","type":"know","q":"一定の期間・融資枠の範囲内で、借り手の請求に応じて金融機関が融資を実行することを約束し、借り手が枠の未使用分にも手数料を払う契約を（　　）という。（　　）内に入る最も適切な語句はどれか。","opts":["当座借越契約","手形借入","コミットメントライン契約","証書借入"],"a":2,"expl":"コミットメントライン（特定融資枠契約）は、金融機関が一定期間・一定の枠内で融資の実行を約束する契約で、未使用分にも手数料（コミットメントフィー）がかかる。当座借越は、当座預金の残高を超えて支払う場合に、極度額まで自動で貸し付ける契約で、未使用分の手数料という仕組みはない。手形借入は借り手が金融機関宛てに約束手形を差し入れて行う主に短期の借入。証書借入は金銭消費貸借契約書を差し入れて行う借入で、主に長期資金に使う。","point":"借入の種類（当座借越・手形借入・証書借入・コミットメントライン）の違いを問う問題","basis":"特定融資枠契約に関する法律、金融機関の融資実務"},{"id":"SH19","area":"資金","gyomu":"借入金管理","topic":"財務制限条項（コベナンツ）","type":"know","q":"借入契約の財務制限条項（コベナンツ）に関する記述として、最も適切なものはどれか。","opts":["財務制限条項に抵触しても、元利金を約定どおりに返済している限り、期限の利益を失うことはない","財務制限条項は担保の一種なので、貸借対照表に資産として計上する","財務制限条項は契約書に書かれない紳士協定なので、金融機関の担当者に口頭で確かめて管理する","純資産維持などの条項に抵触すると期限の利益を失いうるため、決算ごとに指標を試算して監視する"],"a":3,"expl":"財務制限条項は、純資産の維持、経常利益の黒字維持、レバレッジ比率などを借入契約に定めるもので、抵触すると期限の利益の喪失事由となり、一括返済や金利の引上げを求められることがある。経理は決算・四半期ごとに指標を試算し、抵触のおそれを早めに把握する。aは誤りで、返済が約定どおりでも条項違反で期限の利益を失いうる。bは誤りで、条項は契約上の約束で資産ではない。cは誤りで、条項は金銭消費貸借契約書やシンジケートローン契約書に書かれる。","point":"財務制限条項の内容と、抵触時の効果（期限の利益の喪失）、経理の監視の役割を問う問題","basis":"金銭消費貸借契約・シンジケートローン契約の実務"},{"id":"SH20","area":"資金","gyomu":"借入金管理","topic":"借入金利息の日割計算（両端入れ）","type":"calc","q":"5,000,000円を年利1.825％で借り入れた。借入日は2026年9月1日、返済日は2026年11月30日。利息は借入日と返済日をともに算入する両端入れ、1年365日の日割り、円未満切捨てで計算する。支払う利息はどれか。","opts":["22,500円","22,750円","22,812円","23,000円"],"a":1,"expl":"日数（両端入れ）：9月1日〜30日の30日＋10月31日＋11月1日〜30日の30日＝91日。利息＝5,000,000×1.825％×91÷365＝91,250×91÷365＝22,750円。22,500円は片端入れの90日、23,000円は92日と数え違えた場合、22,812円は3か月の月割（91,250×3÷12＝22,812.5→切捨て）で計算した誤り。","point":"借入金利息の日割計算で、両端入れの日数を正しく数えられるかを問う問題","basis":"金融機関の利息計算実務（片端入れ・両端入れ）"},{"id":"SH21","area":"資金","gyomu":"社債管理","topic":"社債の発行手続き","type":"know","q":"株式会社が社債を発行する場合の記述として、最も適切なものはどれか。","opts":["取締役会設置会社は、取締役会で募集社債の総額などの重要事項を決め、その他は代表取締役に委任できる","社債の発行には、会社の規模や発行額にかかわらず、株主総会の特別決議が必要である","各社債の金額が1億円以上の場合でも、社債権者を保護するため、社債管理者を必ず置かなければならない","社債発行費は資本取引に準じて、支出時に資本金から直接控除する"],"a":0,"expl":"取締役会設置会社では、募集社債の総額その他の重要な事項（法務省令で定める事項）は取締役会で決議し、それ以外の事項は代表取締役等に委任できる。bは誤りで、社債の発行に株主総会の決議は不要。cは誤りで、各社債の金額が1億円以上の場合などは社債管理者を置かなくてよい。dは誤りで、社債発行費は原則として支出時の費用（営業外費用）とし、繰延資産として償還期間にわたり償却することもできる。","point":"社債発行の機関決定（取締役会決議）と、社債管理者の設置義務の例外、社債発行費の処理を問う問題","basis":"会社法（362条4項5号・702条）、会社法施行規則99条、実務対応報告第19号「繰延資産の会計処理に関する当面の取扱い」"},{"id":"SH22","area":"資金","gyomu":"社債管理","topic":"償却原価法（定額法）","type":"calc","q":"X1年7月1日に、額面総額10,000,000円の社債を額面100円につき97円で発行した。償還期限は5年、決算日は3月31日。額面と払込金額の差額は償却原価法（定額法・月割）で処理する。X2年3月31日の貸借対照表に計上する社債の金額はどれか。","opts":["9,700,000円","9,745,000円","9,760,000円","10,000,000円"],"a":1,"expl":"払込金額＝10,000,000×97÷100＝9,700,000円。差額300,000円を60か月で償却する。X1年7月1日〜X2年3月31日の9か月分：300,000×9÷60＝45,000円。貸借対照表の社債＝9,700,000＋45,000＝9,745,000円（償却額45,000円は社債利息に含める）。9,760,000円は12か月分（60,000円）を償却した誤り、9,700,000円は償却しない誤り、10,000,000円は額面で計上した誤り。","point":"社債の償却原価法（定額法）で、期中発行の月割償却額を計算できるかを問う問題","basis":"金融商品に関する会計基準（26項）、金融商品会計に関する実務指針"},{"id":"SH23","area":"資金","gyomu":"デリバティブ取引管理","topic":"デリバティブの会計処理の原則","type":"know","q":"デリバティブ取引（ヘッジ会計を適用しないもの）により生じる正味の債権・債務の会計処理として、最も適切なものはどれか。","opts":["取得原価で評価し、決済したときに損益を認識する","時価で評価し、評価差額は原則として純資産の部に直接計上する","時価で評価し、評価差額は原則として当期の損益として処理する","想定元本の金額で、資産と負債を両建てで計上する"],"a":2,"expl":"デリバティブ取引により生じる正味の債権・債務は時価をもって貸借対照表価額とし、評価差額は原則として当期の損益として処理する。aは時価評価の原則に反する。bの純資産直入はその他有価証券の処理や、ヘッジ会計（繰延ヘッジ）を適用したときの処理で、原則ではない。dの想定元本は受払額の計算の基礎にすぎず、貸借対照表に計上しない。","point":"デリバティブの時価評価・評価差額の損益処理という原則を問う問題","basis":"金融商品に関する会計基準（25項）"},{"id":"SH24","area":"資金","gyomu":"デリバティブ取引管理","topic":"ヘッジ会計（繰延ヘッジ）","type":"know","q":"ヘッジ会計は、原則として、時価評価されているヘッジ手段に係る損益または評価差額を、ヘッジ対象に係る損益が認識されるまで（　A　）の部において繰り延べる方法による。この方法を（　B　）という。（A）（B）に入る語句の組み合わせとして、最も適切なものはどれか。","opts":["A：負債　B：時価ヘッジ","A：純資産　B：繰延ヘッジ","A：純資産　B：時価ヘッジ","A：負債　B：繰延ヘッジ"],"a":1,"expl":"ヘッジ会計の原則は繰延ヘッジで、ヘッジ手段の損益・評価差額をヘッジ対象の損益が認識されるまで純資産の部（繰延ヘッジ損益、税効果考慮後）に繰り延べる。時価ヘッジは、ヘッジ対象の資産・負債の相場変動を損益に反映させ、ヘッジ手段の損益と同じ期間に計上する方法で、その他有価証券などに限って認められる例外。繰り延べる場所は、現行の基準では負債ではなく純資産の部。","point":"ヘッジ会計の原則的方法（繰延ヘッジ）と、繰り延べる場所（純資産の部）を問う問題","basis":"金融商品に関する会計基準（32項）"},{"id":"SH25","area":"資金","gyomu":"デリバティブ取引管理","topic":"金利スワップの特例処理","type":"know","q":"借入金の金利を固定化するための金利スワップの特例処理に関する記述として、最も適切なものはどれか。","opts":["特例処理を選ぶと、金利スワップを時価で評価し、評価差額を当期の損益として処理する","想定元本とヘッジ対象の元本が大きく異なっても、期間が一致していれば特例処理を使える","ヘッジ取引の開始時に文書で指定しなくても、決算日に要件を満たしていれば特例処理を使える","要件を満たせば時価評価せず、受払の純額を借入金の利息に加減して処理できる"],"a":3,"expl":"金利スワップがヘッジ会計の要件を満たし、想定元本・利息の受払条件・契約期間がヘッジ対象とほぼ同一である場合は、時価評価せず、金銭の受払の純額等をヘッジ対象の資産・負債の利息に加減して処理できる（特例処理）。aは特例処理の内容と逆。bは誤りで、想定元本とヘッジ対象の元本がほぼ一致していることが要件。cは誤りで、ヘッジ会計はヘッジ取引の開始時に、リスク管理方針に沿ってヘッジ関係を文書で明確にしておく必要がある。","point":"金利スワップの特例処理の要件（想定元本等の一致・取引時の指定）と処理方法を問う問題","basis":"金融商品に関する会計基準（31項・注14）、金融商品会計に関する実務指針（178項）"},{"id":"SH26","area":"資金","gyomu":"外貨建取引管理","topic":"決算時の換算","type":"know","q":"外貨建取引等会計処理基準により、決算時に「決算時の為替相場」で換算しないものはどれか。","opts":["外貨建の売掛金（輸出代金）","外貨建の長期借入金（返済期限3年）","外貨建の前払金（商品代金の前渡し）","外貨建の普通預金"],"a":2,"expl":"決算時に決算時の為替相場で換算するのは、外国通貨と外貨建金銭債権債務（外貨預金を含む）。売掛金・長期借入金・外貨預金はこれに当たり、長期・短期を問わない。商品代金の前払金（前渡金）は、将来モノやサービスを受け取る権利で金銭債権ではないため、取引発生時の為替相場で換算したままとし、決算時に換算替えしない。","point":"決算時の換算対象（外貨建金銭債権債務）と、前払金など非貨幣性項目の区別を問う問題","basis":"外貨建取引等会計処理基準（一 2（1））"},{"id":"SH27","area":"資金","gyomu":"外貨建取引管理","topic":"為替差損益の計算","type":"calc","q":"決算日現在、次の外貨建債権債務が未決済で残っている。決算日の為替相場は1ドル152円。決算時の換算により当期の損益計算書に計上される為替差損益はどれか。<br><table><tr><td>売掛金</td><td>50,000ドル</td><td>取引時の相場 148円</td></tr><tr><td>買掛金</td><td>30,000ドル</td><td>取引時の相場 150円</td></tr></table>","opts":["為替差益140,000円","為替差益200,000円","為替差益260,000円","為替差損60,000円"],"a":0,"expl":"売掛金：50,000×（152－148）＝200,000円の増加（差益）。買掛金：30,000×（152－150）＝60,000円の増加で、負債が増えるので差損。純額は200,000－60,000＝140,000円の為替差益。260,000円は買掛金の円安も差益と取り違えた誤り、200,000円は売掛金だけを換算替えした誤り、差損60,000円は買掛金だけを換算替えした誤り。","point":"外貨建債権・債務を決算時の相場で換算替えし、円安が債権では差益、債務では差損になることを問う問題","basis":"外貨建取引等会計処理基準（一 2（1）・一 2（2））"},{"id":"SH28","area":"資金","gyomu":"外貨建取引管理","topic":"為替予約（振当処理）","type":"calc","q":"X2年2月1日に商品20,000ドルを掛けで輸入した（直物相場150円）。X2年3月1日に買掛金の決済のため為替予約を結んだ（先物相場147円、同日の直物相場149円）。決算日X2年3月31日の直物相場は152円。振当処理による決算日の貸借対照表の買掛金はどれか。","opts":["2,940,000円","2,980,000円","3,000,000円","3,040,000円"],"a":0,"expl":"振当処理では、為替予約を結んだ外貨建金銭債務を予約レート（先物相場）で換算し、決算時に換算替えしない。買掛金＝20,000×147＝2,940,000円。予約までの直物相場の変動分（直直差額）20,000×（150－149）＝20,000円は予約日の属する期の損益とし、直物相場と先物相場の差（直先差額）20,000×（149－147）＝40,000円は予約日から決済日までの期間に配分する。2,980,000円は予約日の直物相場、3,000,000円は取引時の直物相場、3,040,000円は決算時の直物相場で換算した誤り。","point":"為替予約の振当処理で、外貨建債務を先物相場で換算し、決算時に換算替えしないことを問う問題","basis":"外貨建取引等会計処理基準（注解 注6・注7）、外貨建取引等の会計処理に関する実務指針"},{"id":"SH29","area":"資金","gyomu":"資金管理","topic":"キャッシュ・コンバージョン・サイクル","type":"calc","q":"次の資料により、キャッシュ・コンバージョン・サイクル（CCC）を算定すると、どれになるか。売上債権回転日数は売上高、棚卸資産回転日数と仕入債務回転日数は売上原価を基準とし、1年は365日とする。<br><table><tr><td>売上高</td><td>3,650,000千円</td></tr><tr><td>売上原価</td><td>2,920,000千円</td></tr><tr><td>売上債権</td><td>450,000千円</td></tr><tr><td>棚卸資産</td><td>240,000千円</td></tr><tr><td>仕入債務</td><td>400,000千円</td></tr></table>","opts":["25日","29日","65日","125日"],"a":0,"expl":"1日当たり売上高＝3,650,000÷365＝10,000千円、1日当たり売上原価＝2,920,000÷365＝8,000千円。売上債権回転日数＝450,000÷10,000＝45日、棚卸資産回転日数＝240,000÷8,000＝30日、仕入債務回転日数＝400,000÷8,000＝50日。CCC＝45＋30－50＝25日。29日はすべて売上高を基準にした誤り（45＋24－40）、65日は棚卸資産と仕入債務の加減を逆にした誤り（45－30＋50）、125日は仕入債務を差し引かずに足した誤り。","point":"CCC＝売上債権回転日数＋棚卸資産回転日数－仕入債務回転日数の算式を問う問題","basis":"財務分析の一般的な指標（キャッシュ・コンバージョン・サイクル）"},{"id":"SH30","area":"資金","gyomu":"資金管理","topic":"CMS（キャッシュ・マネジメント・システム）","type":"know","q":"グループのCMS（キャッシュ・マネジメント・システム）に関する記述として、最も適切なものはどれか。","opts":["グループ外の取引先との債権債務も、CMSに取り込めば、相手の同意なしにネッティングで相殺できる","CMSでグループ会社間の資金を融通する場合は、社内の取引なので、金銭消費貸借の契約や利息の設定は要らない","プーリングで余剰資金を不足会社へ回し、ネッティングでグループ内の債権債務を相殺して、借入と手数料を減らす","CMSを導入した子会社は、入出金予定の把握や資金繰り表の作成を親会社に任せ、自社では一切行わなくてよい"],"a":2,"expl":"CMSは、グループ内の資金を集中管理する仕組みで、プーリング（余剰資金の集約と不足会社への貸付）、ネッティング（グループ内の債権債務の相殺決済）、支払代行などにより、外部からの借入・支払利息・送金手数料を減らす。aは誤りで、グループ外の相手との相殺は契約・合意が要る。bは誤りで、グループ会社間の資金融通も貸借であり、契約を結び、適正な利息を設定する（税務上も問題になりうる）。dは誤りで、プーリングの精度は各社の入出金予定の正確さに依存し、子会社も資金繰りを把握する必要がある。","point":"CMSの主な機能（プーリング・ネッティング）と、グループ内資金融通の契約・利息の必要性を問う問題","basis":"資金管理実務（キャッシュ・マネジメント・システム）"}];
+const ASOF = "2026年4月1日";
+const BUILD = "2026-11-05";
+const AREAS = ["資産","決算","税務","資金"];
+const AREA_NOTE = {
+  "資産":"債権・債務・在庫・固定資産・ソフトウェア",
+  "決算":"月次・単体決算・連結・開示",
+  "税務":"税効果・消費税・法人税・通算・調査",
+  "資金":"出納・手形・有価証券・借入・外貨・資金管理"
+};
+const LBL = ["a","b","c","d"];   // 公式のサンプル問題と同じ a〜d
+const EXAM_N = 100, EXAM_MIN = 90, PER_AREA = 25, PRACTICE_N = 10;
+const LEVELS = [
+  ["A",689,"経理・財務分野について、業務全体を正確に理解し、自信をもって経理・財務部門の業務を遂行できるスキルをもっている。"],
+  ["B",641,"経理・財務分野のほとんどの業務を理解し、業務を遂行できるスキルをもっている。"],
+  ["C",561,"経理・財務分野について、日常の業務を行うための基本的なスキルが身についているが、自己の経験以外の業務への対応力について差が見られる。"],
+  ["D",441,"分野によって、知識の正確性に差があり、不十分な部分が多いが、支援を受けながら、最低限の業務を行うスキルをもっている。"],
+  ["E",0,"経理・財務分野について、部分的にしか理解できていない。"]
+];
+const byId = {}; BANK.forEach(q => byId[q.id] = q);
+const $ = s => document.querySelector(s);
+
+/* ---------- 保存（この端末の中だけ） ---------- */
+const K = {q:"fass:q", exam:"fass:exam", hist:"fass:hist", used:"fass:used"};
+function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function qstat(){ const s = load(K.q, {}); return (s && typeof s === "object" && !Array.isArray(s)) ? s : {}; }
+function record(id, ok){
+  const s = qstat(); const r = s[id] || {n:0, ok:0};
+  r.n++; if(ok) r.ok++; r.last = ok ? 1 : 0; r.t = Date.now(); s[id] = r; save(K.q, s);
+}
+
+/* ---------- 画面 ---------- */
+function show(name){
+  document.querySelectorAll(".screen").forEach(e => e.classList.toggle("on", e.id === "scr-" + name));
+  document.body.dataset.scr = name;
+  $("#app").scrollTop = 0;
+}
+let modalYes = null;
+function ask(h, p, yes, yesLabel){
+  $("#m-h").textContent = h; $("#m-p").textContent = p; $("#m-yes").textContent = yesLabel || "はい";
+  modalYes = yes; $("#modal").classList.add("on");
+}
+$("#m-no").onclick = () => { $("#modal").classList.remove("on"); modalYes = null; };
+$("#m-yes").onclick = () => { $("#modal").classList.remove("on"); const f = modalYes; modalYes = null; if(f) f(); };
+
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function levelOf(pts){ for(const L of LEVELS){ if(pts >= L[1]) return L; } return LEVELS[LEVELS.length - 1]; }
+function fmtDate(t){ const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  const s = qstat();
+  $("#h-asof").textContent = ASOF;
+  const counts = {}; AREAS.forEach(a => counts[a] = BANK.filter(q => q.area === a).length);
+  const n = Math.min(EXAM_N, AREAS.reduce((t, a) => t + Math.min(PER_AREA, counts[a]), 0));
+  $("#h-exam-desc").textContent = n + "問・" + EXAM_MIN + "分・四肢択一。800点換算とレベルA〜Eで判定します。問題は全" + BANK.length + "問から分野ごとに選びます。";
+  $("#h-areas").innerHTML = AREAS.map(a => {
+    const qs = BANK.filter(q => q.area === a);
+    const done = qs.filter(q => s[q.id]).length;
+    const right = qs.filter(q => s[q.id] && s[q.id].last === 1).length;
+    return '<button class="area" data-area="' + a + '"><b>' + a + '</b><div class="m">' + AREA_NOTE[a] + '</div>' +
+      '<div class="m">解いた <span class="num">' + done + '/' + qs.length + '</span> · 正解 <span class="num">' + right + '</span></div>' +
+      '<div class="bar"><i style="width:' + (qs.length ? Math.round(right / qs.length * 100) : 0) + '%"></i></div></button>';
+  }).join("");
+  document.querySelectorAll("#h-areas .area").forEach(b => b.onclick = () => startPractice(b.dataset.area));
+  const weak = BANK.filter(q => s[q.id] && s[q.id].last === 0);
+  $("#h-weak").textContent = weak.length ? "間違えた問題をもう一度（" + weak.length + "問）" : "間違えた問題はまだありません";
+  $("#btn-weak").disabled = !weak.length;
+  const ex = load(K.exam, null);
+  $("#btn-exam-resume").hidden = !(ex && validExam(ex));
+  $("#btn-exam").textContent = $("#btn-exam-resume").hidden ? "模試を始める" : "新しく模試を始める";
+  const hist = load(K.hist, []);
+  if(!Array.isArray(hist) || !hist.length){
+    $("#h-hist").innerHTML = '<div class="empty">まだ模試を受けていません。最初の1回で、いまのレベルが分かります。</div>'; $("#h-best").textContent = "";
+  } else {
+    const best = Math.max(...hist.map(h => h.pts));
+    $("#h-best").textContent = "最高 " + best + "点（" + levelOf(best)[0] + "）";
+    $("#h-hist").innerHTML = hist.slice().reverse().map((h, i) =>
+      '<div class="row"><div class="lv">' + h.lvl + '</div><div class="s"><span class="num">' + h.pts + '点</span> · ' + h.ok + '/' + h.n + '問 · <span class="num">' + fmtDate(h.t) + '</span></div><button data-i="' + (hist.length - 1 - i) + '">結果を見る</button></div>').join("");
+    document.querySelectorAll("#h-hist button").forEach(b => b.onclick = () => showResult(hist[+b.dataset.i]));
+  }
+}
+
+/* ---------- 練習（一問一答） ---------- */
+let P = null;   // {area, ids, i, ok, ans}
+function pickPractice(area){
+  const s = qstat();
+  const pool = BANK.filter(q => area === "weak" ? (s[q.id] && s[q.id].last === 0) : q.area === area);
+  // 間違えたまま → まだ解いていない → 古い順
+  const wrong = shuffle(pool.filter(q => s[q.id] && s[q.id].last === 0));
+  const fresh = shuffle(pool.filter(q => !s[q.id]));
+  const rest = pool.filter(q => s[q.id] && s[q.id].last === 1).sort((a, b) => s[a.id].t - s[b.id].t);
+  return wrong.concat(fresh, rest).slice(0, PRACTICE_N).map(q => q.id);
+}
+function startPractice(area){
+  const ids = pickPractice(area);
+  if(!ids.length) return;
+  P = {area, ids, i:0, ok:0, ans:{}};
+  show("quiz"); renderQ();
+}
+function qMeta(q){ return '<span class="chip">' + q.area + '</span><span class="chip g">' + esc(q.gyomu) + '</span>'; }
+function renderQ(){
+  const q = byId[P.ids[P.i]];
+  $("#q-pos").textContent = (P.i + 1) + " / " + P.ids.length;
+  $("#q-ttl").textContent = P.area === "weak" ? "間違えた問題" : P.area + "分野";
+  $("#q-meta").innerHTML = qMeta(q);
+  $("#q-text").innerHTML = q.q;
+  $("#q-fb").innerHTML = ""; $("#q-next").hidden = true;
+  $("#q-opts").innerHTML = q.opts.map((o, k) => '<button class="opt" data-k="' + k + '"><span class="lb">' + LBL[k] + '</span><span class="tx">' + o + '</span></button>').join("");
+  document.querySelectorAll("#q-opts .opt").forEach(b => b.onclick = () => answerQ(+b.dataset.k));
+  $("#app").scrollTop = 0;
+}
+function answerQ(k){
+  const id = P.ids[P.i]; if(id in P.ans) return;
+  const q = byId[id]; const ok = k === q.a;
+  P.ans[id] = k; if(ok) P.ok++;
+  record(id, ok);
+  document.querySelectorAll("#q-opts .opt").forEach(b => {
+    const j = +b.dataset.k; b.disabled = true;
+    if(j === q.a) b.classList.add("ok"); else if(j === k) b.classList.add("ng");
+  });
+  $("#q-fb").innerHTML = '<div class="fb ' + (ok ? "ok" : "ng") + '"><div class="h">' + (ok ? "正解" : "不正解（正解は " + LBL[q.a] + "）") + '</div>' +
+    '<div class="expl">' + q.expl + '</div><div class="pt">設問内容：' + esc(q.point) + (q.basis ? '<br>根拠：' + esc(q.basis) : '') + '</div></div>';
+  $("#q-next").hidden = false;
+  $("#q-next").textContent = P.i + 1 < P.ids.length ? "次の問題へ" : "結果を見る";
+}
+$("#q-next").onclick = () => { if(P.i + 1 < P.ids.length){ P.i++; renderQ(); } else practiceDone(); };
+$("#q-quit").onclick = () => { P = null; renderHome(); show("home"); };
+function practiceDone(){
+  const n = Object.keys(P.ans).length;
+  $("#qd-score").textContent = P.ok + " / " + n + " 問正解";
+  $("#qd-sub").textContent = (P.area === "weak" ? "間違えた問題" : P.area + "分野") + " · 正答率 " + (n ? Math.round(P.ok / n * 100) : 0) + "%";
+  $("#qd-again").hidden = P.area === "weak";
+  $("#qd-review").innerHTML = P.ids.filter(id => id in P.ans).map((id, i) => reviewCard(byId[id], P.ans[id], i + 1, false)).join("");
+  show("qdone");
+}
+$("#qd-home").onclick = () => { renderHome(); show("home"); };
+$("#qd-again").onclick = () => startPractice(P.area);
+
+/* ---------- 模試 ---------- */
+let E = null;   // {ids, ans:{}, flags:[], cur, left, t}
+let tick = null, runFrom = 0, leftFrom = 0;
+function validExam(ex){
+  return ex && Array.isArray(ex.ids) && ex.ids.length && ex.ids.every(id => byId[id]) &&
+    ex.ans && typeof ex.ans === "object" && Array.isArray(ex.flags) && typeof ex.left === "number" && ex.left > 0 &&
+    Number.isInteger(ex.cur) && ex.cur >= 0 && ex.cur < ex.ids.length;
+}
+function buildExam(){
+  // 分野ごとに PER_AREA 問。前の模試で出ていない問題を先に使う。並びは本番の分野順（資産→決算→税務→資金）
+  const used = new Set(load(K.used, []));
+  let ids = [];
+  AREAS.forEach(a => {
+    const pool = BANK.filter(q => q.area === a);
+    const fresh = shuffle(pool.filter(q => !used.has(q.id))), old = shuffle(pool.filter(q => used.has(q.id)));
+    ids = ids.concat(fresh.concat(old).slice(0, PER_AREA).map(q => q.id));
+  });
+  ids = ids.slice(0, EXAM_N);
+  // 全部使い切ったら、出た印をリセットして次から一巡し直す
+  ids.forEach(id => used.add(id));
+  save(K.used, BANK.every(q => used.has(q.id)) ? [] : Array.from(used));
+  return {ids, ans:{}, flags:[], cur:0, left:EXAM_MIN * 60, t:Date.now()};
+}
+function startExam(){
+  const go = () => { E = buildExam(); save(K.exam, E); openExam(); };
+  const ex = load(K.exam, null);
+  if(ex && validExam(ex)) ask("新しく模試を始めますか？", "中断している模試の答えは消えます。", go, "新しく始める");
+  else go();
+}
+function resumeExam(){ const ex = load(K.exam, null); if(!validExam(ex)){ save(K.exam, null); renderHome(); return; } E = ex; openExam(); }
+function openExam(){ show("exam"); renderE(); runClock(); }
+function runClock(){
+  stopClock(true);
+  runFrom = Date.now(); leftFrom = E.left;
+  tick = setInterval(updClock, 250); updClock();
+}
+function stopClock(silent){
+  if(tick){ clearInterval(tick); tick = null; }
+  if(E && runFrom){ E.left = Math.max(0, leftFrom - (Date.now() - runFrom) / 1000); runFrom = 0; if(!silent) save(K.exam, E); }
+}
+function updClock(){
+  if(!E || !runFrom) return;
+  const left = Math.max(0, leftFrom - (Date.now() - runFrom) / 1000);
+  E.left = left;
+  const m = Math.floor(Math.ceil(left) / 60), s = Math.ceil(left) % 60;
+  const txt = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  ["#e-timer","#l-timer"].forEach(sel => { const el = $(sel); el.textContent = txt; el.classList.toggle("low", left <= 300); });
+  if(left <= 0){ stopClock(); submitExam(true); }
+}
+function renderE(){
+  const id = E.ids[E.cur], q = byId[id];
+  $("#e-pos").textContent = "問" + (E.cur + 1) + " / " + E.ids.length;
+  $("#e-area").textContent = q.area + "分野";
+  $("#e-text").innerHTML = q.q;
+  const sel = E.ans[id];
+  $("#e-opts").innerHTML = q.opts.map((o, k) => '<button class="opt' + (sel === k ? " sel" : "") + '" data-k="' + k + '"><span class="lb">' + LBL[k] + '</span><span class="tx">' + o + '</span></button>').join("");
+  document.querySelectorAll("#e-opts .opt").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if(E.ans[id] === k) delete E.ans[id]; else E.ans[id] = k;   // もう一度押すと取り消し（本番のCBTと同じく選び直せる）
+    save(K.exam, E); renderE();
+  });
+  $("#e-flag").classList.toggle("on", E.flags.includes(id));
+  $("#e-prev").disabled = E.cur === 0;
+  $("#e-next").textContent = E.cur + 1 < E.ids.length ? "次へ →" : "一覧と提出";
+  $("#app").scrollTop = 0;
+}
+$("#e-prev").onclick = () => { if(E.cur > 0){ E.cur--; save(K.exam, E); renderE(); } };
+$("#e-next").onclick = () => { if(E.cur + 1 < E.ids.length){ E.cur++; save(K.exam, E); renderE(); } else openList(); };
+$("#e-flag").onclick = () => {
+  const id = E.ids[E.cur], i = E.flags.indexOf(id);
+  if(i >= 0) E.flags.splice(i, 1); else E.flags.push(id);
+  save(K.exam, E); renderE();
+};
+$("#e-list").onclick = () => openList();
+$("#e-pause").onclick = () => { stopClock(); save(K.exam, E); E = null; renderHome(); show("home"); };
+function openList(){
+  save(K.exam, E);
+  const answered = E.ids.filter(id => id in E.ans).length;
+  $("#l-sum").textContent = "回答 " + answered + " / " + E.ids.length + " · 見直し " + E.flags.length;
+  let html = "";
+  AREAS.forEach(a => {
+    const idx = E.ids.map((id, i) => [id, i]).filter(([id]) => byId[id].area === a);
+    if(!idx.length) return;
+    html += '<div class="gsec">' + a + '分野</div><div class="grid">' + idx.map(([id, i]) =>
+      '<button data-i="' + i + '" class="' + (id in E.ans ? "ans " : "") + (E.flags.includes(id) ? "fl " : "") + (i === E.cur ? "cur" : "") + '">' + (i + 1) + '</button>').join("") + '</div>';
+  });
+  $("#l-grid").innerHTML = html;
+  document.querySelectorAll("#l-grid button").forEach(b => b.onclick = () => { E.cur = +b.dataset.i; save(K.exam, E); show("exam"); renderE(); });
+  show("list");
+}
+$("#l-back").onclick = () => { show("exam"); renderE(); };
+$("#l-submit").onclick = () => {
+  const rest = E.ids.length - E.ids.filter(id => id in E.ans).length;
+  ask("提出して採点しますか？", (rest ? "未回答が " + rest + " 問あります。" : "全問に回答しています。") + (E.flags.length ? "見直しの印が " + E.flags.length + " 問に付いています。" : "") + "提出すると答えは変えられません。", () => submitExam(false), "提出する");
+};
+function submitExam(timeup){
+  if(!E) return;
+  stopClock(true);
+  const by = {}; AREAS.forEach(a => by[a] = [0, 0]);
+  let ok = 0; const wrong = [];
+  E.ids.forEach(id => {
+    const q = byId[id], hit = E.ans[id] === q.a;
+    by[q.area][1]++; if(hit){ by[q.area][0]++; ok++; } else wrong.push(id);
+    record(id, hit);
+  });
+  const pts = Math.round(ok / E.ids.length * 800);
+  const res = {t:Date.now(), n:E.ids.length, ok, pts, lvl:levelOf(pts)[0], by, ids:E.ids, ans:E.ans, flags:E.flags, timeup:!!timeup,
+               used: Math.round(EXAM_MIN * 60 - E.left)};
+  const hist = load(K.hist, []); const h = Array.isArray(hist) ? hist : [];
+  h.push(res); while(h.length > 20) h.shift();
+  save(K.hist, h); save(K.exam, null); E = null;
+  showResult(res);
+}
+
+/* ---------- 結果 ---------- */
+let R = null;
+function showResult(res){
+  R = res; const L = levelOf(res.pts);
+  $("#r-date").textContent = fmtDate(res.t) + (res.timeup ? " · 時間切れで自動提出" : "");
+  $("#r-lvl").textContent = L[0];
+  $("#r-pts").textContent = res.pts + " / 800点";
+  const mm = Math.floor((res.used || 0) / 60);
+  $("#r-sub").textContent = res.ok + " / " + res.n + " 問正解（正答率 " + Math.round(res.ok / res.n * 100) + "%）" + (res.used ? " · 所要 " + mm + "分" : "");
+  $("#r-desc").textContent = L[2];
+  $("#r-ab").innerHTML = AREAS.filter(a => res.by[a] && res.by[a][1]).map(a => {
+    const [c, n] = res.by[a], p = Math.round(c / n * 100);
+    return '<div class="r"><span class="n">' + a + '</span><span class="b"><i style="width:' + p + '%"></i></span><span class="v num">' + p + '%（' + c + '/' + n + '）</span></div>';
+  }).join("");
+  const wrongBy = {}; res.ids.forEach(id => { const q = byId[id]; if(q && res.ans[id] !== q.a){ (wrongBy[q.area] = wrongBy[q.area] || []).push(q.point); } });
+  $("#r-pts-list").innerHTML = AREAS.filter(a => wrongBy[a]).map(a =>
+    '<h3>' + a + '分野</h3><ul>' + Array.from(new Set(wrongBy[a])).map(p => '<li>' + esc(p) + '</li>').join("") + '</ul>').join("") || '<div class="empty">不正解はありません。</div>';
+  setFilter("ng");
+  show("result");
+}
+function setFilter(f){
+  document.querySelectorAll("#r-filter button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+  const list = R.ids.map((id, i) => [id, i]).filter(([id]) => {
+    const q = byId[id]; if(!q) return false;
+    if(f === "ng") return R.ans[id] !== q.a;
+    if(f === "fl") return (R.flags || []).includes(id);
+    return true;
+  });
+  $("#r-review").innerHTML = list.length ? list.map(([id, i]) => reviewCard(byId[id], R.ans[id], i + 1, true)).join("") : '<div class="empty">該当する問題はありません。</div>';
+}
+document.querySelectorAll("#r-filter button").forEach(b => b.onclick = () => setFilter(b.dataset.f));
+$("#r-home").onclick = () => { renderHome(); show("home"); };
+function reviewCard(q, mine, no, showNo){
+  const ok = mine === q.a;
+  return '<div class="rv"><div class="hd"><span class="mk ' + (ok ? "ok" : "ng") + '">' + (ok ? "○" : "×") + '</span>' +
+    (showNo ? '<span>問' + no + '</span>' : '') + '<span class="chip">' + q.area + '</span><span>' + esc(q.gyomu) + '</span></div>' +
+    '<div class="qtext">' + q.q + '</div><div class="opts">' + q.opts.map((o, k) =>
+      '<div class="opt' + (k === q.a ? " ok" : (k === mine ? " ng" : "")) + '"><span class="lb">' + LBL[k] + '</span><span class="tx">' + o + '</span></div>').join("") + '</div>' +
+    '<div class="expl">' + (mine == null ? "未回答。" : "") + q.expl + '<div class="pt" style="font-size:12px;color:var(--ink-soft);margin-top:6px">設問内容：' + esc(q.point) + (q.basis ? '<br>根拠：' + esc(q.basis) : '') + '</div></div></div>';
+}
+
+/* ---------- 起動 ---------- */
+$("#btn-exam").onclick = startExam;
+$("#btn-exam-resume").onclick = resumeExam;
+$("#btn-weak").onclick = () => startPractice("weak");
+document.addEventListener("visibilitychange", () => {
+  // 画面を離れたら時計を止めて保存。戻ったら続きから（ボキトレインの模試と同じ）
+  if(document.hidden){ if(E && tick){ stopClock(); } }
+  else if(E && !tick && document.body.dataset.scr === "exam" || E && !tick && document.body.dataset.scr === "list"){ runClock(); }
+});
+window.addEventListener("pagehide", () => { if(E && tick) stopClock(); });
+document.addEventListener("gesturestart", e => e.preventDefault());
+renderHome();
+</script>
+</body>
+</html>
